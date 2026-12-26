@@ -1,0 +1,3562 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERD Tương tác — Phòng Hợp tác Phát triển Quốc tế (FTU)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-fg: #ffffff;
+      --warning: #d97706;
+      --link: #2563eb;
+      --success: #059669;
+      --dot: rgba(148, 163, 184, 0.35);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.18);
+      --badge-pk-bg: rgba(217, 119, 6, 0.14);
+      --badge-pk-fg: #b45309;
+      --badge-fk-bg: rgba(37, 99, 235, 0.12);
+      --badge-fk-fg: #1d4ed8;
+      --badge-uq-bg: rgba(5, 150, 105, 0.12);
+      --badge-uq-fg: #047857;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --border-soft: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-fg: #ffffff;
+      --warning: #f59e0b;
+      --link: #60a5fa;
+      --success: #10b981;
+      --dot: rgba(71, 85, 105, 0.45);
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.55);
+      --badge-pk-bg: rgba(245, 158, 11, 0.18);
+      --badge-pk-fg: #fbbf24;
+      --badge-fk-bg: rgba(59, 130, 246, 0.2);
+      --badge-fk-fg: #93c5fd;
+      --badge-uq-bg: rgba(16, 185, 129, 0.18);
+      --badge-uq-fg: #6ee7b7;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Header */
+    .topbar {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand p {
+      margin: 1px 0 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 8px;
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-wrap input {
+      width: 180px;
+      padding: 6px 10px 6px 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-wrap input:focus { border-color: var(--primary); }
+
+    .btn, .seg button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover, .seg button:hover { background: var(--surface-2); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-icon { padding: 6px 8px; }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .seg button {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .seg button.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .zoom-group button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 6px 9px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .zoom-group button:hover { background: var(--surface-2); }
+    .zoom-readout {
+      padding: 0 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      min-width: 48px;
+      text-align: center;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      line-height: 28px;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+    }
+    .check-pill input { accent-color: var(--primary); margin: 0; }
+
+    /* Filter Bar */
+    .filter-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      z-index: 15;
+    }
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .chip:hover { color: var(--text); border-color: var(--text-muted); }
+    .chip.active {
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.1px, transparent 1.1px);
+      background-size: 24px 24px;
+    }
+    .viewport:active { cursor: grabbing; }
+    .viewport svg#erdSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .table-card {
+      cursor: grab;
+      transition: opacity 0.15s ease;
+    }
+    .table-card:active { cursor: grabbing; }
+    .rel-path {
+      pointer-events: stroke;
+      cursor: pointer;
+      transition: opacity 0.15s ease, stroke-width 0.15s ease;
+    }
+
+    /* Legend */
+    .legend {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      max-width: fit-content;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      z-index: 10;
+    }
+    .legend strong.title { color: var(--text); font-weight: 700; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* Tooltip */
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      box-shadow: var(--shadow);
+      z-index: 30;
+      max-width: 280px;
+    }
+    .tooltip.show { display: block; }
+    .tooltip .t-head { font-family: ui-monospace, monospace; font-weight: 700; font-size: 11.5px; }
+    .tooltip .t-sub { color: var(--text-muted); margin-top: 2px; font-size: 11.5px; }
+
+    /* Side Inspector */
+    .inspector {
+      width: 340px;
+      flex-shrink: 0;
+      border-left: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 20;
+    }
+    .inspector.hidden { display: none; }
+    .insp-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .insp-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 6px;
+    }
+    .insp-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+    }
+    .insp-desc {
+      margin: 5px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+    .insp-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 12px;
+    }
+    .insp-sec h3 {
+      margin: 0 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .col-list {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .col-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .col-row:last-child { border-bottom: none; }
+    .col-name { font-family: ui-monospace, monospace; font-weight: 600; font-size: 11.8px; word-break: break-all; }
+    .col-type { font-family: ui-monospace, monospace; font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+    .badges { display: flex; gap: 4px; margin-top: 2px; }
+    .kbadge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, monospace;
+    }
+    .kbadge.pk { background: var(--badge-pk-bg); color: var(--badge-pk-fg); }
+    .kbadge.fk { background: var(--badge-fk-bg); color: var(--badge-fk-fg); }
+    .kbadge.uq { background: var(--badge-uq-bg); color: var(--badge-uq-fg); }
+
+    .rel-btn {
+      width: 100%;
+      appearance: none;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      margin-bottom: 5px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .rel-btn:hover { border-color: var(--primary); background: var(--surface-2); }
+    .rel-btn .r-name { font-family: ui-monospace, monospace; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rel-btn .r-meta { color: var(--text-muted); flex-shrink: 0; font-size: 11px; }
+
+    /* Modal (SQL Viewer) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(980px, 100%);
+      height: min(84vh, 760px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-head h2 { margin: 0; font-size: 14.5px; font-weight: 700; }
+    .modal-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .modal-code {
+      flex: 1;
+      margin: 0;
+      padding: 16px;
+      overflow: auto;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre;
+      user-select: text;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    @media (max-width: 768px) {
+      .inspector {
+        position: absolute;
+        top: 0; right: 0; bottom: 0;
+        width: min(320px, 92vw);
+        box-shadow: var(--shadow-lg);
+      }
+      .search-wrap input { width: 135px; }
+      .legend { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">ERD</div>
+        <div>
+          <h1>Phòng Hợp tác Phát triển Quốc tế — FTU</h1>
+          <p>35 bảng chuẩn hóa (3NF) + 1 View • 76 FK • MT1–MT4 &amp; nghiệp vụ N1–N9</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" type="text" placeholder="Tìm bảng hoặc cột... (Ctrl+F)" />
+        </div>
+
+        <div class="seg" role="tablist">
+          <button id="btnPhysical" class="active" title="Hiển thị đầy đủ cột & kiểu dữ liệu">Vật lý</button>
+          <button id="btnConceptual" title="Thu gọn chỉ còn tên bảng & quan hệ">Khái niệm</button>
+        </div>
+
+        <label class="check-pill" title="Hiện đường nối phụ tới bảng nền tảng (DON_VI, NHAN_SU, QUYET_DINH...)">
+          <input id="toggleMasterLinks" type="checkbox" checked />
+          <span>Liên kết phụ</span>
+        </label>
+
+        <div class="zoom-group">
+          <button id="btnZoomOut" title="Thu nhỏ (-)">−</button>
+          <span id="zoomReadout" class="zoom-readout">55%</span>
+          <button id="btnZoomIn" title="Phóng to (+)">+</button>
+        </div>
+
+        <button id="btnFit" class="btn" title="Vừa màn hình (0)">Vừa màn hình</button>
+        <button id="btnResetLayout" class="btn" title="Khôi phục vị trí mặc định">Đặt lại</button>
+        <button id="btnOpenSql" class="btn" title="Xem & tải script SQL tạo bảng">Xem SQL</button>
+        <button id="btnExportSvg" class="btn btn-primary" title="Tải xuống ảnh vector SVG">Xuất SVG</button>
+        <button id="btnExportPng" class="btn" title="Tải xuống ảnh PNG sắc nét (2x)">Xuất PNG</button>
+        <button id="btnTheme" class="btn btn-icon" title="Đổi giao diện sáng/tối">🌙</button>
+      </div>
+    </header>
+
+    <nav id="filterBar" class="filter-bar"></nav>
+
+    <div class="workspace">
+      <div id="viewport" class="viewport">
+        <svg id="erdSvg" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="cardShadow" x="-10%" y="-10%" width="125%" height="125%">
+              <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.16"/>
+            </filter>
+          </defs>
+          <g id="scene">
+            <g id="zonesLayer"></g>
+            <g id="relationsLayer"></g>
+            <g id="tablesLayer"></g>
+            <g id="relLabelsLayer"></g>
+          </g>
+        </svg>
+
+        <div class="legend">
+          <strong class="title">Crow's Foot:</strong>
+          <span class="legend-item">
+            <svg width="24" height="12" viewBox="0 0 24 12" stroke="currentColor" stroke-width="1.5" fill="none"><line x1="0" y1="6" x2="24" y2="6"/><line x1="17" y1="2" x2="17" y2="10"/><line x1="21" y1="2" x2="21" y2="10"/></svg>
+            1
+          </span>
+          <span class="legend-item">
+            <svg width="24" height="12" viewBox="0 0 24 12" stroke="currentColor" stroke-width="1.5" fill="none"><line x1="0" y1="6" x2="24" y2="6"/><circle cx="13" cy="6" r="3" fill="var(--surface)"/><line x1="20" y1="2" x2="20" y2="10"/></svg>
+            0..1
+          </span>
+          <span class="legend-item">
+            <svg width="24" height="12" viewBox="0 0 24 12" stroke="currentColor" stroke-width="1.5" fill="none"><line x1="0" y1="6" x2="16" y2="6"/><path d="M23,2 L16,6 L23,10"/><line x1="14" y1="2" x2="14" y2="10"/></svg>
+            1..N
+          </span>
+          <span class="legend-item">
+            <svg width="24" height="12" viewBox="0 0 24 12" stroke="currentColor" stroke-width="1.5" fill="none"><line x1="0" y1="6" x2="16" y2="6"/><path d="M23,2 L16,6 L23,10"/><circle cx="11" cy="6" r="3" fill="var(--surface)"/></svg>
+            0..N
+          </span>
+          <span>• <strong style="color:var(--warning)">PK</strong> Khóa chính</span>
+          <span>• <strong style="color:var(--link)">FK</strong> Khóa ngoại</span>
+          <span>• <strong style="color:var(--success)">UQ</strong> Duy nhất</span>
+          <span>• Kéo bảng để sắp xếp (tự lưu trình duyệt)</span>
+        </div>
+
+        <div id="relTooltip" class="tooltip"></div>
+      </div>
+
+      <aside id="inspector" class="inspector hidden">
+        <div class="insp-head">
+          <div style="min-width:0">
+            <div id="inspBadge" class="insp-badge"></div>
+            <h2 id="inspTitle" class="insp-title"></h2>
+            <p id="inspDesc" class="insp-desc"></p>
+          </div>
+          <button id="btnCloseInspector" class="btn btn-icon" title="Đóng (Esc)">✕</button>
+        </div>
+        <div id="inspBody" class="insp-body"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- SQL Modal -->
+  <div id="sqlModal" class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2>Script SQL DDL (35 bảng + View)</h2>
+          <div class="seg">
+            <button id="tabSqlite" class="active">SQLite 3</button>
+            <button id="tabMssql">SQL Server (T-SQL)</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btnCopySql" class="btn">Sao chép</button>
+          <button id="btnDownloadSql" class="btn btn-primary">Tải file .sql</button>
+          <button id="btnCloseSql" class="btn btn-icon" title="Đóng (Esc)">✕</button>
+        </div>
+      </div>
+      <pre id="sqlCodeView" class="modal-code"></pre>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Embedded Offline SQL Scripts -->
+  <script type="text/plain" id="rawSqlSqlite">/* ============================================================================
+   HỆ THỐNG CƠ SỞ DỮ LIỆU: PHÒNG HỢP TÁC PHÁT TRIỂN QUỐC TẾ (FTU)
+   DBMS: SQLite 3 (tương thích sqliteonline, DB Browser, VS Code SQLite, sql.js)
+   Phạm vi: 35 bảng chuẩn hóa 3NF + 1 SQL View (vw_ia_foreign_affairs_stats)
+   Ánh xạ đầy đủ Mục tiêu MT1–MT4 & Nghiệp vụ N1–N9
+   ============================================================================ */
+
+PRAGMA foreign_keys = ON;
+
+/* ============================================================================
+   PHẦN 0: DANH MỤC NỀN TẢNG (CORE / MASTER DATA) — 6 bảng
+   ============================================================================ */
+
+CREATE TABLE DON_VI (
+    id_don_vi INTEGER PRIMARY KEY AUTOINCREMENT,
+    ma_don_vi      TEXT       NOT NULL,
+    ten_don_vi     TEXT     NOT NULL,
+    loai_don_vi    TEXT       NOT NULL, -- PHONG, KHOA, VIEN, BAN_GIAM_HIEU, TRUNG_TAM
+    id_don_vi_cha  INTEGER               NULL,
+    trang_thai     TEXT       NOT NULL DEFAULT 'HOAT_DONG',
+    CONSTRAINT UQ_DON_VI_ma_don_vi UNIQUE (ma_don_vi),
+    CONSTRAINT FK_DON_VI_cha FOREIGN KEY (id_don_vi_cha) REFERENCES DON_VI(id_don_vi)
+);
+
+CREATE TABLE NHAN_SU (
+    id_nhan_su INTEGER PRIMARY KEY AUTOINCREMENT,
+    ma_can_bo      TEXT       NOT NULL,
+    ho_ten         TEXT     NOT NULL,
+    email          TEXT      NOT NULL,
+    chuc_vu        TEXT      NULL,
+    vai_tro_htqt   TEXT       NULL, -- BGH, LANH_DAO_PHONG, CV_KHU_VUC, CV_DU_AN, CV_OUTBOUND, CV_INBOUND, GIANG_VIEN, PHOI_HOP
+    id_don_vi      INTEGER               NOT NULL,
+    so_dien_thoai  TEXT       NULL,
+    CONSTRAINT UQ_NHAN_SU_ma_can_bo UNIQUE (ma_can_bo),
+    CONSTRAINT FK_NHAN_SU_DON_VI FOREIGN KEY (id_don_vi) REFERENCES DON_VI(id_don_vi)
+);
+
+CREATE TABLE QUYET_DINH (
+    id_quyet_dinh INTEGER PRIMARY KEY AUTOINCREMENT,
+    so_quyet_dinh    TEXT       NOT NULL,
+    loai_quyet_dinh  TEXT       NOT NULL, -- MOU_MOA, DU_AN, CU_SV_DI, GIA_HAN_HUY, TIEP_NHAN_SV, CU_THAM_GIA_CT, DOAN_CONG_TAC, HOI_THAO
+    trich_yeu        TEXT     NOT NULL,
+    ngay_ky          TEXT              NOT NULL,
+    ngay_hieu_luc    TEXT              NOT NULL,
+    nguoi_ky         TEXT     NOT NULL,
+    file_dinh_kem    TEXT      NULL,
+    CONSTRAINT UQ_QUYET_DINH_so_quyet_dinh UNIQUE (so_quyet_dinh),
+    CONSTRAINT CK_QUYET_DINH_ngay CHECK (ngay_hieu_luc >= ngay_ky)
+);
+
+CREATE TABLE HOC_KY (
+    id_hoc_ky INTEGER PRIMARY KEY AUTOINCREMENT,
+    ma_hoc_ky      TEXT       NOT NULL,
+    ten_hoc_ky     TEXT      NOT NULL,
+    nam_hoc        TEXT       NOT NULL,
+    ngay_bat_dau   TEXT              NOT NULL,
+    ngay_ket_thuc  TEXT              NOT NULL,
+    CONSTRAINT UQ_HOC_KY_ma_hoc_ky UNIQUE (ma_hoc_ky),
+    CONSTRAINT CK_HOC_KY_ngay CHECK (ngay_ket_thuc > ngay_bat_dau)
+);
+
+CREATE TABLE SINH_VIEN (
+    id_sinh_vien INTEGER PRIMARY KEY AUTOINCREMENT,
+    ma_sv          TEXT       NOT NULL,
+    ho_ten         TEXT     NOT NULL,
+    ngay_sinh      TEXT              NOT NULL,
+    email_ftu      TEXT      NOT NULL,
+    id_don_vi      INTEGER               NOT NULL,
+    nganh_hoc      TEXT     NOT NULL,
+    khoa_hoc       TEXT       NOT NULL,
+    gpa_tich_luy   NUMERIC      NOT NULL,
+    ngoai_ngu      TEXT       NULL,
+    CONSTRAINT UQ_SINH_VIEN_ma_sv UNIQUE (ma_sv),
+    CONSTRAINT FK_SINH_VIEN_DON_VI FOREIGN KEY (id_don_vi) REFERENCES DON_VI(id_don_vi),
+    CONSTRAINT CK_SINH_VIEN_gpa CHECK (gpa_tich_luy >= 0 AND gpa_tich_luy <= 4.00)
+);
+
+CREATE TABLE HOC_PHAN_FTU (
+    id_hp_ftu INTEGER PRIMARY KEY AUTOINCREMENT,
+    ma_hp_ftu       TEXT       NOT NULL,
+    ten_hp_ftu      TEXT     NOT NULL,
+    so_tin_chi      INTEGER               NOT NULL,
+    id_don_vi       INTEGER               NOT NULL,
+    mo_cho_inbound  INTEGER               NOT NULL DEFAULT 0,
+    CONSTRAINT UQ_HOC_PHAN_FTU_ma_hp UNIQUE (ma_hp_ftu),
+    CONSTRAINT FK_HOC_PHAN_FTU_DON_VI FOREIGN KEY (id_don_vi) REFERENCES DON_VI(id_don_vi),
+    CONSTRAINT CK_HOC_PHAN_FTU_tc CHECK (so_tin_chi > 0)
+);
+
+/* ============================================================================
+   PHẦN 1 (MT1 • N1): ĐỐI TÁC QUỐC TẾ & KÝ KẾT MOU/MOA — 4 bảng
+   ============================================================================ */
+
+CREATE TABLE DOI_TAC (
+    id_doi_tac INTEGER PRIMARY KEY AUTOINCREMENT,
+    ma_doi_tac      TEXT       NOT NULL,
+    ten_doi_tac     TEXT     NOT NULL,
+    quoc_gia        TEXT      NOT NULL,
+    khu_vuc         TEXT       NOT NULL, -- CHAU_A, CHAU_AU, BAC_MY, CHAU_DAI_DUONG...
+    loai_doi_tac    TEXT       NOT NULL, -- TRUONG_DAI_HOC, VIEN_NC, TO_CHUC_QT, DOANH_NGHIEP
+    website         TEXT      NULL,
+    ho_so_nang_luc  TEXT      NULL,
+    trang_thai      TEXT       NOT NULL DEFAULT 'HOAT_DONG',
+    CONSTRAINT UQ_DOI_TAC_ma_doi_tac UNIQUE (ma_doi_tac)
+);
+
+CREATE TABLE THOA_THUAN (
+    id_thoa_thuan INTEGER PRIMARY KEY AUTOINCREMENT,
+    so_hieu             TEXT       NOT NULL,
+    loai_van_ban        TEXT       NOT NULL, -- MOU, MOA, PHU_LUC
+    id_thoa_thuan_cha   INTEGER               NULL,
+    ngay_ky             TEXT              NOT NULL,
+    ngay_hieu_luc       TEXT              NOT NULL,
+    ngay_het_han        TEXT              NULL,
+    la_khong_thoi_han   INTEGER               NOT NULL DEFAULT 0,
+    pham_vi_hop_tac     TEXT     NOT NULL,
+    id_don_vi_phu_trach INTEGER               NOT NULL,
+    id_chuyen_vien      INTEGER               NOT NULL,
+    id_quyet_dinh       INTEGER               NULL,
+    file_van_ban        TEXT      NULL,
+    trang_thai          TEXT       NOT NULL DEFAULT 'HIEU_LUC',
+    CONSTRAINT UQ_THOA_THUAN_so_hieu UNIQUE (so_hieu),
+    CONSTRAINT FK_THOA_THUAN_cha FOREIGN KEY (id_thoa_thuan_cha) REFERENCES THOA_THUAN(id_thoa_thuan),
+    CONSTRAINT FK_THOA_THUAN_DON_VI FOREIGN KEY (id_don_vi_phu_trach) REFERENCES DON_VI(id_don_vi),
+    CONSTRAINT FK_THOA_THUAN_NHAN_SU FOREIGN KEY (id_chuyen_vien) REFERENCES NHAN_SU(id_nhan_su),
+    CONSTRAINT FK_THOA_THUAN_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES QUYET_DINH(id_quyet_dinh),
+    CONSTRAINT CK_THOA_THUAN_loai CHECK (loai_van_ban IN ('MOU', 'MOA', 'PHU_LUC')),
+    CONSTRAINT CK_THOA_THUAN_hieu_luc CHECK (
+        (la_khong_thoi_han = 1 AND ngay_het_han IS NULL)
+        OR (la_khong_thoi_han = 0 AND ngay_het_han IS NOT NULL AND ngay_het_han >= ngay_hieu_luc)
+    )
+);
+
+CREATE TABLE THOA_THUAN_DOI_TAC (
+    id_thoa_thuan  INTEGER           NOT NULL,
+    id_doi_tac     INTEGER           NOT NULL,
+    vai_tro_ky     TEXT   NOT NULL, -- BEN_KY_CHINH, DONG_KY_KET, DOI_TAC_LIEN_KET
+    ghi_chu        TEXT NULL,
+
+    CONSTRAINT PK_THOA_THUAN_DOI_TAC PRIMARY KEY (id_thoa_thuan, id_doi_tac),
+    CONSTRAINT FK_TTDT_THOA_THUAN FOREIGN KEY (id_thoa_thuan) REFERENCES THOA_THUAN(id_thoa_thuan),
+    CONSTRAINT FK_TTDT_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES DOI_TAC(id_doi_tac)
+);
+
+CREATE TABLE CHI_TIEU_THOA_THUAN (
+    id_chi_tieu INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_thoa_thuan      INTEGER               NOT NULL,
+    id_hoc_ky          INTEGER               NOT NULL,
+    chieu_trao_doi     TEXT       NOT NULL, -- OUTBOUND, INBOUND
+    bac_dao_tao        TEXT       NOT NULL, -- DAI_HOC, THAC_SI, TIEN_SI
+    so_luong_chi_tieu  INTEGER               NOT NULL,
+    so_luong_da_dung   INTEGER               NOT NULL DEFAULT 0,
+    ghi_chu            TEXT     NULL,
+    CONSTRAINT FK_CTTT_THOA_THUAN FOREIGN KEY (id_thoa_thuan) REFERENCES THOA_THUAN(id_thoa_thuan),
+    CONSTRAINT FK_CTTT_HOC_KY FOREIGN KEY (id_hoc_ky) REFERENCES HOC_KY(id_hoc_ky),
+    CONSTRAINT CK_CTTT_chieu CHECK (chieu_trao_doi IN ('OUTBOUND', 'INBOUND')),
+    CONSTRAINT CK_CTTT_so_luong CHECK (so_luong_chi_tieu > 0 AND so_luong_da_dung >= 0 AND so_luong_da_dung <= so_luong_chi_tieu)
+);
+
+/* ============================================================================
+   PHẦN 2 (MT2 • N2): QUẢN LÝ DỰ ÁN HỢP TÁC QUỐC TẾ — 4 bảng
+   ============================================================================ */
+
+CREATE TABLE NHA_TAI_TRO (
+    id_nha_tai_tro INTEGER PRIMARY KEY AUTOINCREMENT,
+    ma_tai_tro       TEXT       NOT NULL,
+    ten_nha_tai_tro  TEXT     NOT NULL,
+    loai_to_chuc     TEXT       NOT NULL, -- QUY_QUOC_TE, CHINH_PHU, DOANH_NGHIEP, TRUONG_DAI_HOC
+    quoc_gia         TEXT      NOT NULL,
+    id_doi_tac       INTEGER               NULL,
+    lien_he          TEXT     NULL,
+    CONSTRAINT UQ_NHA_TAI_TRO_ma UNIQUE (ma_tai_tro),
+    CONSTRAINT FK_NHA_TAI_TRO_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES DOI_TAC(id_doi_tac)
+);
+
+CREATE UNIQUE INDEX UQ_NHA_TAI_TRO_id_doi_tac
+ON NHA_TAI_TRO(id_doi_tac)
+WHERE id_doi_tac IS NOT NULL;
+
+CREATE TABLE DU_AN (
+    id_du_an INTEGER PRIMARY KEY AUTOINCREMENT,
+    ma_du_an           TEXT       NOT NULL,
+    ten_du_an          TEXT     NOT NULL,
+    thong_bao_call     TEXT     NULL,
+    id_nha_tai_tro     INTEGER               NULL,
+    id_don_vi_chu_tri  INTEGER               NOT NULL,
+    id_nguoi_phu_trach INTEGER               NOT NULL,
+    id_quyet_dinh      INTEGER               NULL,
+    tong_ngan_sach     NUMERIC     NOT NULL DEFAULT 0,
+    don_vi_tien_te     TEXT       NOT NULL DEFAULT 'USD',
+    ngay_bat_dau       TEXT              NULL,
+    ngay_ket_thuc      TEXT              NULL,
+    giai_doan          TEXT       NOT NULL, -- TIM_KIEM, DE_XUAT, CHO_DUYET, DANG_TRIEN_KHAI, NGHIEM_THU, HOAN_THANH, HUY
+    file_nghiem_thu    TEXT      NULL,
+    CONSTRAINT UQ_DU_AN_ma_du_an UNIQUE (ma_du_an),
+    CONSTRAINT FK_DU_AN_NHA_TAI_TRO FOREIGN KEY (id_nha_tai_tro) REFERENCES NHA_TAI_TRO(id_nha_tai_tro),
+    CONSTRAINT FK_DU_AN_DON_VI FOREIGN KEY (id_don_vi_chu_tri) REFERENCES DON_VI(id_don_vi),
+    CONSTRAINT FK_DU_AN_NHAN_SU FOREIGN KEY (id_nguoi_phu_trach) REFERENCES NHAN_SU(id_nhan_su),
+    CONSTRAINT FK_DU_AN_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES QUYET_DINH(id_quyet_dinh),
+    CONSTRAINT CK_DU_AN_ngan_sach CHECK (tong_ngan_sach >= 0),
+    CONSTRAINT CK_DU_AN_ngay CHECK (ngay_ket_thuc IS NULL OR ngay_bat_dau IS NULL OR ngay_ket_thuc >= ngay_bat_dau)
+);
+
+CREATE TABLE DU_AN_DOI_TAC (
+    id_du_an            INTEGER           NOT NULL,
+    id_doi_tac          INTEGER           NOT NULL,
+    vai_tro             TEXT   NOT NULL, -- CHU_TRI, DONG_THUC_HIEN, HO_TRO
+    dong_gop_ngan_sach  NUMERIC NOT NULL DEFAULT 0,
+    ghi_chu             TEXT NULL,
+
+    CONSTRAINT PK_DU_AN_DOI_TAC PRIMARY KEY (id_du_an, id_doi_tac),
+    CONSTRAINT FK_DADT_DU_AN FOREIGN KEY (id_du_an) REFERENCES DU_AN(id_du_an),
+    CONSTRAINT FK_DADT_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES DOI_TAC(id_doi_tac),
+    CONSTRAINT CK_DADT_dg CHECK (dong_gop_ngan_sach >= 0)
+);
+
+CREATE TABLE MOC_TIEN_DO_DU_AN (
+    id_moc INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_du_an         INTEGER               NOT NULL,
+    ten_moc          TEXT     NOT NULL,
+    han_hoan_thanh   TEXT              NOT NULL,
+    ngay_hoan_thanh  TEXT              NULL,
+    trang_thai       TEXT       NOT NULL DEFAULT 'CHUA_BAT_DAU',
+    file_bao_cao     TEXT      NULL,
+    ghi_chu          TEXT     NULL,
+    CONSTRAINT FK_MOC_DU_AN FOREIGN KEY (id_du_an) REFERENCES DU_AN(id_du_an)
+);
+
+/* ============================================================================
+   PHẦN 3 (MT3 • N3 & N6): TRAO ĐỔI ĐI & CHƯƠNG TRÌNH KHÁC — 6 bảng
+   ============================================================================ */
+
+CREATE TABLE CHUONG_TRINH (
+    id_chuong_trinh INTEGER PRIMARY KEY AUTOINCREMENT,
+    ma_chuong_trinh    TEXT       NOT NULL,
+    ten_chuong_trinh   TEXT     NOT NULL,
+    loai_chuong_trinh  TEXT       NOT NULL, -- TRAO_DOI, CHUYEN_TIEP, NGAN_HAN, THUC_TAP, SONG_BANG
+    id_doi_tac         INTEGER               NULL,
+    id_thoa_thuan      INTEGER               NULL,
+    id_hoc_ky          INTEGER               NOT NULL,
+    tieu_chi_tuyen     TEXT     NULL,
+    han_nop_ho_so      TEXT              NOT NULL,
+    trang_thai         TEXT       NOT NULL DEFAULT 'DANG_MO',
+    CONSTRAINT UQ_CHUONG_TRINH_ma UNIQUE (ma_chuong_trinh),
+    CONSTRAINT FK_CT_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES DOI_TAC(id_doi_tac),
+    CONSTRAINT FK_CT_THOA_THUAN FOREIGN KEY (id_thoa_thuan) REFERENCES THOA_THUAN(id_thoa_thuan),
+    CONSTRAINT FK_CT_HOC_KY FOREIGN KEY (id_hoc_ky) REFERENCES HOC_KY(id_hoc_ky),
+    CONSTRAINT CK_CT_loai CHECK (loai_chuong_trinh IN ('TRAO_DOI', 'CHUYEN_TIEP', 'NGAN_HAN', 'THUC_TAP', 'SONG_BANG'))
+);
+
+CREATE TABLE HO_SO_TRAO_DOI_DI (
+    id_ho_so INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_sinh_vien           INTEGER               NOT NULL,
+    id_chuong_trinh        INTEGER               NOT NULL,
+    id_doi_tac_duoc_chon   INTEGER               NULL,
+    gpa_nop                NUMERIC      NOT NULL,
+    diem_ngoai_ngu         TEXT       NULL,
+    xac_minh_qldt          TEXT       NOT NULL DEFAULT 'CHO_XAC_MINH',
+    so_bien_lai_phi        TEXT       NULL,
+    ngay_nhan_loa          TEXT              NULL,
+    file_loa               TEXT      NULL,
+    thu_tien_cu            TEXT      NULL,
+    id_quyet_dinh          INTEGER               NULL,
+    id_chuyen_vien         INTEGER               NOT NULL,
+    trang_thai             TEXT       NOT NULL DEFAULT 'MOI_NOP',
+    CONSTRAINT FK_HSTDD_SINH_VIEN FOREIGN KEY (id_sinh_vien) REFERENCES SINH_VIEN(id_sinh_vien),
+    CONSTRAINT FK_HSTDD_CHUONG_TRINH FOREIGN KEY (id_chuong_trinh) REFERENCES CHUONG_TRINH(id_chuong_trinh),
+    CONSTRAINT FK_HSTDD_DOI_TAC FOREIGN KEY (id_doi_tac_duoc_chon) REFERENCES DOI_TAC(id_doi_tac),
+    CONSTRAINT FK_HSTDD_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES QUYET_DINH(id_quyet_dinh),
+    CONSTRAINT FK_HSTDD_CHUYEN_VIEN FOREIGN KEY (id_chuyen_vien) REFERENCES NHAN_SU(id_nhan_su),
+    CONSTRAINT CK_HSTDD_gpa CHECK (gpa_nop >= 0 AND gpa_nop <= 4.00)
+);
+
+CREATE TABLE HO_SO_CHUONG_TRINH (
+    id_ung_tuyen INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_sinh_vien          INTEGER               NOT NULL,
+    id_chuong_trinh       INTEGER               NOT NULL,
+    file_cv               TEXT      NULL,
+    file_bang_diem        TEXT      NULL,
+    chung_chi_nn          TEXT       NULL,
+    file_thu_gioi_thieu   TEXT      NULL,
+    ket_qua_sang_loc      TEXT       NOT NULL DEFAULT 'CHO_SANG_LOC',
+    ket_qua_phong_van     TEXT       NULL,
+    id_quyet_dinh         INTEGER               NULL,
+    trang_thai            TEXT       NOT NULL DEFAULT 'MOI_NOP',
+    CONSTRAINT FK_HSCT_SINH_VIEN FOREIGN KEY (id_sinh_vien) REFERENCES SINH_VIEN(id_sinh_vien),
+    CONSTRAINT FK_HSCT_CHUONG_TRINH FOREIGN KEY (id_chuong_trinh) REFERENCES CHUONG_TRINH(id_chuong_trinh),
+    CONSTRAINT FK_HSCT_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES QUYET_DINH(id_quyet_dinh)
+);
+
+CREATE TABLE NGUYEN_VONG_TRAO_DOI (
+    id_nguyen_vong INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_ho_so        INTEGER               NOT NULL,
+    thu_tu          INTEGER               NOT NULL,
+    id_doi_tac      INTEGER               NOT NULL,
+    id_chi_tieu     INTEGER               NULL,
+    nganh_dang_ky   TEXT     NOT NULL,
+    ket_qua         TEXT       NOT NULL DEFAULT 'CHO_XET',
+    CONSTRAINT UQ_NVTD_ho_so_thu_tu UNIQUE (id_ho_so, thu_tu),
+    CONSTRAINT FK_NVTD_HO_SO FOREIGN KEY (id_ho_so) REFERENCES HO_SO_TRAO_DOI_DI(id_ho_so),
+    CONSTRAINT FK_NVTD_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES DOI_TAC(id_doi_tac),
+    CONSTRAINT FK_NVTD_CHI_TIEU FOREIGN KEY (id_chi_tieu) REFERENCES CHI_TIEU_THOA_THUAN(id_chi_tieu),
+    CONSTRAINT CK_NVTD_thu_tu CHECK (thu_tu >= 1)
+);
+
+CREATE TABLE YEU_CAU_BIEN_DONG (
+    id_yeu_cau INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_ho_so          INTEGER               NOT NULL,
+    loai_bien_dong    TEXT       NOT NULL, -- GIA_HAN, HUY
+    ly_do             TEXT     NOT NULL,
+    ngay_de_xuat      TEXT              NOT NULL,
+    den_ngay_moi      TEXT              NULL,
+    trang_thai_duyet  TEXT       NOT NULL DEFAULT 'CHO_DUYET',
+    id_quyet_dinh     INTEGER               NULL,
+    CONSTRAINT FK_YCBD_HO_SO FOREIGN KEY (id_ho_so) REFERENCES HO_SO_TRAO_DOI_DI(id_ho_so),
+    CONSTRAINT FK_YCBD_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES QUYET_DINH(id_quyet_dinh),
+    CONSTRAINT CK_YCBD_loai CHECK (loai_bien_dong IN ('GIA_HAN', 'HUY'))
+);
+
+CREATE TABLE BIEU_MAU_HO_SO (
+    id_bieu_mau INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_ho_so           INTEGER               NOT NULL,
+    ma_bieu_mau        TEXT       NOT NULL, -- MAU_01 .. MAU_09
+    ten_bieu_mau       TEXT     NOT NULL,
+    ngay_nop           TEXT              NOT NULL,
+    file_dinh_kem      TEXT      NULL,
+    id_nguoi_xac_nhan  INTEGER               NULL,
+    trang_thai         TEXT       NOT NULL DEFAULT 'DA_NOP',
+    CONSTRAINT FK_BMHS_HO_SO FOREIGN KEY (id_ho_so) REFERENCES HO_SO_TRAO_DOI_DI(id_ho_so),
+    CONSTRAINT FK_BMHS_NHAN_SU FOREIGN KEY (id_nguoi_xac_nhan) REFERENCES NHAN_SU(id_nhan_su),
+    CONSTRAINT CK_BMHS_ma CHECK (ma_bieu_mau IN ('MAU_01','MAU_02','MAU_03','MAU_04','MAU_05','MAU_06','MAU_07','MAU_08','MAU_09'))
+);
+
+/* ============================================================================
+   PHẦN 4 (MT3 • N4): CÔNG NHẬN HỌC PHẦN & CHUYỂN ĐỔI TÍN CHỈ — 4 bảng
+   ============================================================================ */
+
+CREATE TABLE HOC_PHAN_DOI_TAC (
+    id_hp_dt INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_doi_tac      INTEGER               NOT NULL,
+    ma_hp_dt        TEXT       NOT NULL,
+    ten_hp_dt       TEXT     NOT NULL,
+    so_tin_chi      NUMERIC      NOT NULL,
+    mo_ta_de_cuong  TEXT      NULL,
+    CONSTRAINT UQ_HPDT_doi_tac_ma UNIQUE (id_doi_tac, ma_hp_dt),
+    CONSTRAINT FK_HPDT_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES DOI_TAC(id_doi_tac),
+    CONSTRAINT CK_HPDT_tc CHECK (so_tin_chi > 0)
+);
+
+CREATE TABLE DANH_MUC_TUONG_DUONG (
+    id_tuong_duong INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_hp_ftu        INTEGER               NOT NULL,
+    id_hp_dt         INTEGER               NOT NULL,
+    ty_le_quy_doi    NUMERIC      NOT NULL DEFAULT 1.00,
+    id_don_vi_duyet  INTEGER               NOT NULL,
+    ngay_hieu_luc    TEXT              NOT NULL,
+    trang_thai       TEXT       NOT NULL DEFAULT 'HIEU_LUC',
+    CONSTRAINT UQ_DMTD_pair UNIQUE (id_hp_ftu, id_hp_dt),
+    CONSTRAINT FK_DMTD_HP_FTU FOREIGN KEY (id_hp_ftu) REFERENCES HOC_PHAN_FTU(id_hp_ftu),
+    CONSTRAINT FK_DMTD_HP_DT FOREIGN KEY (id_hp_dt) REFERENCES HOC_PHAN_DOI_TAC(id_hp_dt),
+    CONSTRAINT FK_DMTD_DON_VI FOREIGN KEY (id_don_vi_duyet) REFERENCES DON_VI(id_don_vi)
+);
+
+CREATE TABLE HO_SO_CONG_NHAN_TIN_CHI (
+    id_ho_so_cn INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_ho_so                INTEGER               NOT NULL,
+    ngay_tiep_nhan          TEXT              NOT NULL,
+    minh_chung_quay_ve      TEXT      NULL,
+    file_bang_diem_dt       TEXT      NULL,
+    file_learning_agreement TEXT      NULL,
+    ngay_gui_qldt           TEXT              NULL,
+    id_quyet_dinh           INTEGER               NULL,
+    trang_thai_edusoft      TEXT       NOT NULL DEFAULT 'CHUA_NHAP',
+    CONSTRAINT UQ_HSCNC_id_ho_so UNIQUE (id_ho_so), -- 1:0..1 với HO_SO_TRAO_DOI_DI
+    CONSTRAINT FK_HSCNC_HO_SO FOREIGN KEY (id_ho_so) REFERENCES HO_SO_TRAO_DOI_DI(id_ho_so),
+    CONSTRAINT FK_HSCNC_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES QUYET_DINH(id_quyet_dinh)
+);
+
+CREATE TABLE CHI_TIET_CHUYEN_DIEM (
+    id_chi_tiet INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_ho_so_cn           INTEGER               NOT NULL,
+    id_hp_dt              INTEGER               NOT NULL,
+    id_hp_ftu             INTEGER               NULL,
+    id_tuong_duong        INTEGER               NULL,
+    diem_doi_tac          TEXT       NULL,
+    diem_quy_doi          TEXT       NULL,
+    so_tin_chi_cn         INTEGER               NOT NULL DEFAULT 0,
+    id_don_vi_cho_y_kien  INTEGER               NULL,
+    y_kien_khoa           TEXT     NULL,
+    trang_thai_nhap       TEXT       NOT NULL DEFAULT 'CHO_RA_SOAT',
+    CONSTRAINT FK_CTCD_HSCNC FOREIGN KEY (id_ho_so_cn) REFERENCES HO_SO_CONG_NHAN_TIN_CHI(id_ho_so_cn),
+    CONSTRAINT FK_CTCD_HP_DT FOREIGN KEY (id_hp_dt) REFERENCES HOC_PHAN_DOI_TAC(id_hp_dt),
+    CONSTRAINT FK_CTCD_HP_FTU FOREIGN KEY (id_hp_ftu) REFERENCES HOC_PHAN_FTU(id_hp_ftu),
+    CONSTRAINT FK_CTCD_DMTD FOREIGN KEY (id_tuong_duong) REFERENCES DANH_MUC_TUONG_DUONG(id_tuong_duong),
+    CONSTRAINT FK_CTCD_DON_VI FOREIGN KEY (id_don_vi_cho_y_kien) REFERENCES DON_VI(id_don_vi)
+);
+
+/* ============================================================================
+   PHẦN 5 (MT3 • N5): TIẾP NHẬN & QUẢN LÝ SINH VIÊN QUỐC TẾ (INBOUND) — 3 bảng
+   ============================================================================ */
+
+CREATE TABLE SINH_VIEN_QUOC_TE (
+    id_svqt INTEGER PRIMARY KEY AUTOINCREMENT,
+    ma_sv_ftu          TEXT       NULL,
+    ho_ten             TEXT     NOT NULL,
+    quoc_tich          TEXT      NOT NULL,
+    email              TEXT      NOT NULL,
+    so_ho_chieu        TEXT       NOT NULL,
+    han_ho_chieu       TEXT              NOT NULL,
+    so_visa            TEXT       NULL,
+    han_visa           TEXT              NULL,
+    thong_tin_luu_tru  TEXT     NULL,
+    id_doi_tac_goc     INTEGER               NOT NULL,
+    CONSTRAINT FK_SVQT_DOI_TAC FOREIGN KEY (id_doi_tac_goc) REFERENCES DOI_TAC(id_doi_tac)
+);
+
+CREATE UNIQUE INDEX UQ_SVQT_ma_sv_ftu
+ON SINH_VIEN_QUOC_TE(ma_sv_ftu)
+WHERE ma_sv_ftu IS NOT NULL;
+
+CREATE TABLE HO_SO_INBOUND (
+    id_inbound INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_svqt            INTEGER               NOT NULL,
+    id_hoc_ky          INTEGER               NOT NULL,
+    id_thoa_thuan      INTEGER               NULL,
+    file_thu_tien_cu   TEXT      NULL,
+    file_bang_diem_goc TEXT      NULL,
+    file_loa           TEXT      NULL,
+    ngay_cap_loa       TEXT              NULL,
+    trang_thai         TEXT       NOT NULL DEFAULT 'MOI_NHAN',
+    CONSTRAINT FK_HSI_SVQT FOREIGN KEY (id_svqt) REFERENCES SINH_VIEN_QUOC_TE(id_svqt),
+    CONSTRAINT FK_HSI_HOC_KY FOREIGN KEY (id_hoc_ky) REFERENCES HOC_KY(id_hoc_ky),
+    CONSTRAINT FK_HSI_THOA_THUAN FOREIGN KEY (id_thoa_thuan) REFERENCES THOA_THUAN(id_thoa_thuan)
+);
+
+CREATE TABLE DANG_KY_HOC_PHAN_INBOUND (
+    id_dk_inbound INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_inbound       INTEGER               NOT NULL,
+    id_hp_ftu        INTEGER               NOT NULL,
+    ma_lop_hp        TEXT       NOT NULL,
+    id_giang_vien    INTEGER               NULL,
+    diem_hoc_phan    NUMERIC      NULL,
+    diem_chu         TEXT        NULL,
+    trang_thai_diem  TEXT       NOT NULL DEFAULT 'DANG_HOC',
+    CONSTRAINT UQ_DKHP_inbound_hp UNIQUE (id_inbound, id_hp_ftu),
+    CONSTRAINT FK_DKHP_INBOUND FOREIGN KEY (id_inbound) REFERENCES HO_SO_INBOUND(id_inbound),
+    CONSTRAINT FK_DKHP_HP_FTU FOREIGN KEY (id_hp_ftu) REFERENCES HOC_PHAN_FTU(id_hp_ftu),
+    CONSTRAINT FK_DKHP_GV FOREIGN KEY (id_giang_vien) REFERENCES NHAN_SU(id_nhan_su),
+    CONSTRAINT CK_DKHP_diem CHECK (diem_hoc_phan IS NULL OR (diem_hoc_phan >= 0 AND diem_hoc_phan <= 10.00))
+);
+
+/* ============================================================================
+   PHẦN 6 (MT4 • N7): QUẢN LÝ ĐOÀN RA – ĐOÀN VÀO — 2 bảng
+   ============================================================================ */
+
+CREATE TABLE DOAN_CONG_TAC (
+    id_doan INTEGER PRIMARY KEY AUTOINCREMENT,
+    ma_doan             TEXT       NOT NULL,
+    loai_doan           TEXT       NOT NULL, -- DOAN_RA, DOAN_VAO
+    ten_doan            TEXT     NOT NULL,
+    muc_dich            TEXT     NOT NULL,
+    id_doi_tac          INTEGER               NULL,
+    id_don_vi_chu_tri   INTEGER               NOT NULL,
+    id_dau_moi          INTEGER               NOT NULL,
+    ngay_bat_dau        TEXT              NOT NULL,
+    ngay_ket_thuc       TEXT              NOT NULL,
+    so_cong_van_moi     TEXT       NULL,
+    trang_thai_an_ninh  TEXT       NOT NULL DEFAULT 'CHO_RA_SOAT',
+    id_quyet_dinh       INTEGER               NULL,
+    file_bao_cao_kq     TEXT      NULL,
+    CONSTRAINT UQ_DOAN_CONG_TAC_ma UNIQUE (ma_doan),
+    CONSTRAINT FK_DOAN_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES DOI_TAC(id_doi_tac),
+    CONSTRAINT FK_DOAN_DON_VI FOREIGN KEY (id_don_vi_chu_tri) REFERENCES DON_VI(id_don_vi),
+    CONSTRAINT FK_DOAN_NHAN_SU FOREIGN KEY (id_dau_moi) REFERENCES NHAN_SU(id_nhan_su),
+    CONSTRAINT FK_DOAN_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES QUYET_DINH(id_quyet_dinh),
+    CONSTRAINT CK_DOAN_loai CHECK (loai_doan IN ('DOAN_RA', 'DOAN_VAO')),
+    CONSTRAINT CK_DOAN_ngay CHECK (ngay_ket_thuc >= ngay_bat_dau)
+);
+
+CREATE TABLE THANH_VIEN_DOAN (
+    id_thanh_vien INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_doan        INTEGER               NOT NULL,
+    id_nhan_su     INTEGER               NULL,
+    ho_ten         TEXT     NOT NULL,
+    to_chuc        TEXT     NOT NULL,
+    chuc_danh      TEXT      NULL,
+    vai_tro_doan   TEXT       NOT NULL, -- TRUONG_DOAN, THANH_VIEN, GIANG_VIEN_TRAO_DOI
+    quoc_tich      TEXT      NOT NULL,
+    so_ho_chieu    TEXT       NULL,
+    han_ho_chieu   TEXT              NULL,
+    CONSTRAINT FK_TVD_DOAN FOREIGN KEY (id_doan) REFERENCES DOAN_CONG_TAC(id_doan),
+    CONSTRAINT FK_TVD_NHAN_SU FOREIGN KEY (id_nhan_su) REFERENCES NHAN_SU(id_nhan_su)
+);
+
+/* ============================================================================
+   PHẦN 7 (MT4 • N8): HỘI THẢO QUỐC TẾ & BIÊN, PHIÊN DỊCH — 4 bảng
+   ============================================================================ */
+
+CREATE TABLE HOI_THAO_QUOC_TE (
+    id_hoi_thao INTEGER PRIMARY KEY AUTOINCREMENT,
+    ma_hoi_thao        TEXT       NOT NULL,
+    ten_hoi_thao       TEXT     NOT NULL,
+    chu_de             TEXT     NOT NULL,
+    noi_dung_tom_tat   TEXT     NULL,
+    ngay_bat_dau       TEXT         NOT NULL,
+    ngay_ket_thuc      TEXT         NOT NULL,
+    dia_diem           TEXT     NOT NULL,
+    nhu_cau_bpd        TEXT     NULL,
+    id_don_vi_chu_tri  INTEGER               NOT NULL,
+    id_quyet_dinh      INTEGER               NULL,
+    trang_thai         TEXT       NOT NULL DEFAULT 'KE_HOACH',
+    CONSTRAINT UQ_HOI_THAO_ma UNIQUE (ma_hoi_thao),
+    CONSTRAINT FK_HT_DON_VI FOREIGN KEY (id_don_vi_chu_tri) REFERENCES DON_VI(id_don_vi),
+    CONSTRAINT FK_HT_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES QUYET_DINH(id_quyet_dinh),
+    CONSTRAINT CK_HT_ngay CHECK (ngay_ket_thuc >= ngay_bat_dau)
+);
+
+CREATE TABLE KHACH_MOI_HOI_THAO (
+    id_khach_moi INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_hoi_thao       INTEGER               NOT NULL,
+    ho_ten            TEXT     NOT NULL,
+    to_chuc           TEXT     NOT NULL,
+    id_doi_tac        INTEGER               NULL,
+    quoc_tich         TEXT      NOT NULL,
+    email             TEXT      NULL,
+    vai_tro           TEXT       NOT NULL, -- DIEN_GIA, DAI_BIEU, KHACH_MOI
+    xac_nhan_tham_du  TEXT       NOT NULL DEFAULT 'CHO_XAC_NHAN',
+    CONSTRAINT FK_KM_HOI_THAO FOREIGN KEY (id_hoi_thao) REFERENCES HOI_THAO_QUOC_TE(id_hoi_thao),
+    CONSTRAINT FK_KM_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES DOI_TAC(id_doi_tac)
+);
+
+CREATE TABLE BIEN_PHIEN_DICH_VIEN (
+    id_bpdv INTEGER PRIMARY KEY AUTOINCREMENT,
+    ho_ten         TEXT     NOT NULL,
+    id_nhan_su     INTEGER               NULL,
+    cap_ngon_ngu   TEXT       NOT NULL, -- VI-EN, VI-JA, VI-FR...
+    chuyen_mon     TEXT       NOT NULL, -- BIEN_DICH, PHIEN_DICH, CABIN
+    so_dien_thoai  TEXT       NULL,
+    email          TEXT      NULL,
+    trang_thai     TEXT       NOT NULL DEFAULT 'SAN_SANG',
+    CONSTRAINT FK_BPDV_NHAN_SU FOREIGN KEY (id_nhan_su) REFERENCES NHAN_SU(id_nhan_su)
+);
+
+CREATE UNIQUE INDEX UQ_BPDV_id_nhan_su
+ON BIEN_PHIEN_DICH_VIEN(id_nhan_su)
+WHERE id_nhan_su IS NOT NULL;
+
+CREATE TABLE PHAN_CONG_BIEN_PHIEN_DICH (
+    id_phan_cong INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_bpdv         INTEGER               NOT NULL,
+    id_hoi_thao     INTEGER               NULL,
+    id_doan         INTEGER               NULL,
+    loai_cong_viec  TEXT       NOT NULL, -- PHIEN_DICH_CABIN, PHIEN_DICH_NOI_TIEP, BIEN_DICH_TAI_LIEU
+    ngay_phan_cong  TEXT              NOT NULL,
+    thoi_luong      TEXT       NULL,
+    trang_thai      TEXT       NOT NULL DEFAULT 'DA_PHAN_CONG',
+    CONSTRAINT FK_PCBPD_BPDV FOREIGN KEY (id_bpdv) REFERENCES BIEN_PHIEN_DICH_VIEN(id_bpdv),
+    CONSTRAINT FK_PCBPD_HOI_THAO FOREIGN KEY (id_hoi_thao) REFERENCES HOI_THAO_QUOC_TE(id_hoi_thao),
+    CONSTRAINT FK_PCBPD_DOAN FOREIGN KEY (id_doan) REFERENCES DOAN_CONG_TAC(id_doan),
+    CONSTRAINT CK_PCBPD_target CHECK (id_hoi_thao IS NOT NULL OR id_doan IS NOT NULL)
+);
+
+/* ============================================================================
+   PHẦN 8 (MT4 • N9 — MỞ RỘNG): BÁO CÁO & THỐNG KÊ ĐỐI NGOẠI — 2 bảng + 1 VIEW
+   ============================================================================ */
+
+CREATE TABLE BAO_CAO_DOI_NGOAI (
+    id_bao_cao INTEGER PRIMARY KEY AUTOINCREMENT,
+    ma_bao_cao        TEXT       NOT NULL,
+    tieu_de           TEXT     NOT NULL,
+    loai_bao_cao      TEXT       NOT NULL, -- KE_HOACH_HOI_THAO, THONG_KE_DINH_KY, DOT_XUAT
+    ky_bao_cao        TEXT       NOT NULL, -- VD: 2026-HK1, 2026-Q4, 2026
+    id_hoc_ky         INTEGER               NULL,
+    id_hoi_thao       INTEGER               NULL,
+    don_vi_nhan       TEXT     NOT NULL,
+    id_nguoi_lap      INTEGER               NOT NULL,
+    id_nguoi_ra_soat  INTEGER               NULL,
+    file_bao_cao      TEXT      NULL,
+    trang_thai        TEXT       NOT NULL DEFAULT 'DU_THAO',
+    CONSTRAINT UQ_BCDN_ma UNIQUE (ma_bao_cao),
+    CONSTRAINT FK_BCDN_HOC_KY FOREIGN KEY (id_hoc_ky) REFERENCES HOC_KY(id_hoc_ky),
+    CONSTRAINT FK_BCDN_HOI_THAO FOREIGN KEY (id_hoi_thao) REFERENCES HOI_THAO_QUOC_TE(id_hoi_thao),
+    CONSTRAINT FK_BCDN_NGUOI_LAP FOREIGN KEY (id_nguoi_lap) REFERENCES NHAN_SU(id_nhan_su),
+    CONSTRAINT FK_BCDN_RA_SOAT FOREIGN KEY (id_nguoi_ra_soat) REFERENCES NHAN_SU(id_nhan_su)
+);
+
+CREATE TABLE NHAT_KY_PHAT_HANH_BAO_CAO (
+    id_nhat_ky INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_bao_cao      INTEGER               NOT NULL,
+    phien_ban       TEXT       NOT NULL,
+    ngay_phat_hanh  TEXT         NOT NULL,
+    kenh_gui        TEXT       NOT NULL, -- CONG_VAN_DIEN_TU, EMAIL, BAN_GIAY
+    noi_nhan        TEXT     NOT NULL,
+    id_nguoi_gui    INTEGER               NOT NULL,
+    trang_thai_gui  TEXT       NOT NULL DEFAULT 'DA_GUI',
+    CONSTRAINT FK_NKPH_BAO_CAO FOREIGN KEY (id_bao_cao) REFERENCES BAO_CAO_DOI_NGOAI(id_bao_cao),
+    CONSTRAINT FK_NKPH_NGUOI_GUI FOREIGN KEY (id_nguoi_gui) REFERENCES NHAN_SU(id_nhan_su)
+);
+
+/* ============================================================================
+   SQL VIEW TỔNG HỢP: vw_ia_foreign_affairs_stats (N9)
+   Tổng hợp số liệu theo từng kỳ học từ N1–N8
+   ============================================================================ */
+DROP VIEW IF EXISTS vw_ia_foreign_affairs_stats;
+CREATE VIEW vw_ia_foreign_affairs_stats
+AS
+SELECT
+    hk.ma_hoc_ky                                                                          AS ky_bao_cao,
+    (SELECT COUNT(*)
+     FROM DOI_TAC dt
+     WHERE dt.trang_thai = 'HOAT_DONG')                                                   AS so_doi_tac_active,
+    (SELECT COUNT(*)
+     FROM THOA_THUAN tt
+     WHERE tt.trang_thai = 'HIEU_LUC'
+       AND tt.ngay_hieu_luc <= hk.ngay_ket_thuc
+       AND (tt.la_khong_thoi_han = 1 OR tt.ngay_het_han >= hk.ngay_bat_dau))              AS so_mou_moa_hieu_luc,
+    (SELECT COUNT(*)
+     FROM DU_AN da
+     WHERE da.giai_doan IN ('DANG_TRIEN_KHAI', 'NGHIEM_THU')
+       AND (da.ngay_bat_dau IS NULL OR da.ngay_bat_dau <= hk.ngay_ket_thuc)
+       AND (da.ngay_ket_thuc IS NULL OR da.ngay_ket_thuc >= hk.ngay_bat_dau))             AS so_du_an_dang_chay,
+    COALESCE((SELECT SUM(da.tong_ngan_sach)
+            FROM DU_AN da
+            WHERE da.giai_doan IN ('DANG_TRIEN_KHAI', 'NGHIEM_THU', 'HOAN_THANH')
+              AND (da.ngay_bat_dau IS NULL OR da.ngay_bat_dau <= hk.ngay_ket_thuc)
+              AND (da.ngay_ket_thuc IS NULL OR da.ngay_ket_thuc >= hk.ngay_bat_dau)), 0)  AS tong_ngan_sach_du_an,
+    (SELECT COUNT(*)
+     FROM HO_SO_TRAO_DOI_DI hs
+     INNER JOIN CHUONG_TRINH ct ON ct.id_chuong_trinh = hs.id_chuong_trinh
+     WHERE ct.id_hoc_ky = hk.id_hoc_ky
+       AND hs.trang_thai IN ('TRUNG_TUYEN', 'DA_CU_DI', 'GIA_HAN', 'DA_VE'))              AS so_sv_outbound,
+    (SELECT COUNT(*)
+     FROM HO_SO_INBOUND hi
+     WHERE hi.id_hoc_ky = hk.id_hoc_ky
+       AND hi.trang_thai IN ('DA_CAP_LOA', 'DANG_HOC', 'HOAN_THANH'))                     AS so_sv_inbound,
+    (SELECT COUNT(*)
+     FROM DOAN_CONG_TAC dct
+     WHERE dct.ngay_bat_dau BETWEEN hk.ngay_bat_dau AND hk.ngay_ket_thuc)                 AS so_doan_ra_vao,
+    (SELECT COUNT(*)
+     FROM HOI_THAO_QUOC_TE ht
+     WHERE DATE(ht.ngay_bat_dau) BETWEEN hk.ngay_bat_dau AND hk.ngay_ket_thuc)    AS so_hoi_thao_quoc_te
+FROM HOC_KY hk;
+
+/* ============================================================================
+   CHỈ MỤC PHỤ (INDEXES) TỐI ƯU TRUY VẤN KHÓA NGOẠI HAY DÙNG
+   ============================================================================ */
+CREATE INDEX IX_THOA_THUAN_hieu_luc ON THOA_THUAN(trang_thai, la_khong_thoi_han, ngay_het_han);
+CREATE INDEX IX_DU_AN_giai_doan ON DU_AN(giai_doan, id_don_vi_chu_tri);
+CREATE INDEX IX_HSTDD_ct_tt ON HO_SO_TRAO_DOI_DI(id_chuong_trinh, trang_thai);
+CREATE INDEX IX_HSI_hk_tt ON HO_SO_INBOUND(id_hoc_ky, trang_thai);
+CREATE INDEX IX_DOAN_ngay ON DOAN_CONG_TAC(ngay_bat_dau, ngay_ket_thuc, loai_doan);
+CREATE INDEX IX_HT_ngay ON HOI_THAO_QUOC_TE(ngay_bat_dau, trang_thai);
+</script>
+  <script type="text/plain" id="rawSqlMssql">/* ============================================================================
+   HỆ THỐNG CƠ SỞ DỮ LIỆU: PHÒNG HỢP TÁC PHÁT TRIỂN QUỐC TẾ (FTU)
+   DBMS: Microsoft SQL Server (T-SQL)
+   Phạm vi: 35 bảng chuẩn hóa 3NF + 1 SQL View (vw_ia_foreign_affairs_stats)
+   Ánh xạ đầy đủ Mục tiêu MT1–MT4 & Nghiệp vụ N1–N9
+   ============================================================================ */
+
+IF DB_ID(N'FTU_HTPTQT') IS NULL
+BEGIN
+    CREATE DATABASE FTU_HTPTQT;
+END
+GO
+
+USE FTU_HTPTQT;
+GO
+
+/* ============================================================================
+   PHẦN 0: DANH MỤC NỀN TẢNG (CORE / MASTER DATA) — 6 bảng
+   ============================================================================ */
+
+CREATE TABLE dbo.DON_VI (
+    id_don_vi      INT IDENTITY(1,1) NOT NULL,
+    ma_don_vi      VARCHAR(30)       NOT NULL,
+    ten_don_vi     NVARCHAR(150)     NOT NULL,
+    loai_don_vi    VARCHAR(30)       NOT NULL, -- PHONG, KHOA, VIEN, BAN_GIAM_HIEU, TRUNG_TAM
+    id_don_vi_cha  INT               NULL,
+    trang_thai     VARCHAR(20)       NOT NULL CONSTRAINT DF_DON_VI_trang_thai DEFAULT ('HOAT_DONG'),
+
+    CONSTRAINT PK_DON_VI PRIMARY KEY (id_don_vi),
+    CONSTRAINT UQ_DON_VI_ma_don_vi UNIQUE (ma_don_vi),
+    CONSTRAINT FK_DON_VI_cha FOREIGN KEY (id_don_vi_cha) REFERENCES dbo.DON_VI(id_don_vi)
+);
+GO
+
+CREATE TABLE dbo.NHAN_SU (
+    id_nhan_su     INT IDENTITY(1,1) NOT NULL,
+    ma_can_bo      VARCHAR(30)       NOT NULL,
+    ho_ten         NVARCHAR(120)     NOT NULL,
+    email          VARCHAR(120)      NOT NULL,
+    chuc_vu        NVARCHAR(80)      NULL,
+    vai_tro_htqt   VARCHAR(40)       NULL, -- BGH, LANH_DAO_PHONG, CV_KHU_VUC, CV_DU_AN, CV_OUTBOUND, CV_INBOUND, GIANG_VIEN, PHOI_HOP
+    id_don_vi      INT               NOT NULL,
+    so_dien_thoai  VARCHAR(20)       NULL,
+
+    CONSTRAINT PK_NHAN_SU PRIMARY KEY (id_nhan_su),
+    CONSTRAINT UQ_NHAN_SU_ma_can_bo UNIQUE (ma_can_bo),
+    CONSTRAINT FK_NHAN_SU_DON_VI FOREIGN KEY (id_don_vi) REFERENCES dbo.DON_VI(id_don_vi)
+);
+GO
+
+CREATE TABLE dbo.QUYET_DINH (
+    id_quyet_dinh    INT IDENTITY(1,1) NOT NULL,
+    so_quyet_dinh    VARCHAR(50)       NOT NULL,
+    loai_quyet_dinh  VARCHAR(40)       NOT NULL, -- MOU_MOA, DU_AN, CU_SV_DI, GIA_HAN_HUY, TIEP_NHAN_SV, CU_THAM_GIA_CT, DOAN_CONG_TAC, HOI_THAO
+    trich_yeu        NVARCHAR(255)     NOT NULL,
+    ngay_ky          DATE              NOT NULL,
+    ngay_hieu_luc    DATE              NOT NULL,
+    nguoi_ky         NVARCHAR(120)     NOT NULL,
+    file_dinh_kem    VARCHAR(255)      NULL,
+
+    CONSTRAINT PK_QUYET_DINH PRIMARY KEY (id_quyet_dinh),
+    CONSTRAINT UQ_QUYET_DINH_so_quyet_dinh UNIQUE (so_quyet_dinh),
+    CONSTRAINT CK_QUYET_DINH_ngay CHECK (ngay_hieu_luc >= ngay_ky)
+);
+GO
+
+CREATE TABLE dbo.HOC_KY (
+    id_hoc_ky      INT IDENTITY(1,1) NOT NULL,
+    ma_hoc_ky      VARCHAR(20)       NOT NULL,
+    ten_hoc_ky     NVARCHAR(60)      NOT NULL,
+    nam_hoc        VARCHAR(15)       NOT NULL,
+    ngay_bat_dau   DATE              NOT NULL,
+    ngay_ket_thuc  DATE              NOT NULL,
+
+    CONSTRAINT PK_HOC_KY PRIMARY KEY (id_hoc_ky),
+    CONSTRAINT UQ_HOC_KY_ma_hoc_ky UNIQUE (ma_hoc_ky),
+    CONSTRAINT CK_HOC_KY_ngay CHECK (ngay_ket_thuc > ngay_bat_dau)
+);
+GO
+
+CREATE TABLE dbo.SINH_VIEN (
+    id_sinh_vien   INT IDENTITY(1,1) NOT NULL,
+    ma_sv          VARCHAR(20)       NOT NULL,
+    ho_ten         NVARCHAR(120)     NOT NULL,
+    ngay_sinh      DATE              NOT NULL,
+    email_ftu      VARCHAR(120)      NOT NULL,
+    id_don_vi      INT               NOT NULL,
+    nganh_hoc      NVARCHAR(100)     NOT NULL,
+    khoa_hoc       VARCHAR(20)       NOT NULL,
+    gpa_tich_luy   DECIMAL(3,2)      NOT NULL,
+    ngoai_ngu      VARCHAR(60)       NULL,
+
+    CONSTRAINT PK_SINH_VIEN PRIMARY KEY (id_sinh_vien),
+    CONSTRAINT UQ_SINH_VIEN_ma_sv UNIQUE (ma_sv),
+    CONSTRAINT FK_SINH_VIEN_DON_VI FOREIGN KEY (id_don_vi) REFERENCES dbo.DON_VI(id_don_vi),
+    CONSTRAINT CK_SINH_VIEN_gpa CHECK (gpa_tich_luy >= 0 AND gpa_tich_luy <= 4.00)
+);
+GO
+
+CREATE TABLE dbo.HOC_PHAN_FTU (
+    id_hp_ftu       INT IDENTITY(1,1) NOT NULL,
+    ma_hp_ftu       VARCHAR(25)       NOT NULL,
+    ten_hp_ftu      NVARCHAR(150)     NOT NULL,
+    so_tin_chi      INT               NOT NULL,
+    id_don_vi       INT               NOT NULL,
+    mo_cho_inbound  BIT               NOT NULL CONSTRAINT DF_HOC_PHAN_FTU_inbound DEFAULT (0),
+
+    CONSTRAINT PK_HOC_PHAN_FTU PRIMARY KEY (id_hp_ftu),
+    CONSTRAINT UQ_HOC_PHAN_FTU_ma_hp UNIQUE (ma_hp_ftu),
+    CONSTRAINT FK_HOC_PHAN_FTU_DON_VI FOREIGN KEY (id_don_vi) REFERENCES dbo.DON_VI(id_don_vi),
+    CONSTRAINT CK_HOC_PHAN_FTU_tc CHECK (so_tin_chi > 0)
+);
+GO
+
+/* ============================================================================
+   PHẦN 1 (MT1 • N1): ĐỐI TÁC QUỐC TẾ & KÝ KẾT MOU/MOA — 4 bảng
+   ============================================================================ */
+
+CREATE TABLE dbo.DOI_TAC (
+    id_doi_tac      INT IDENTITY(1,1) NOT NULL,
+    ma_doi_tac      VARCHAR(30)       NOT NULL,
+    ten_doi_tac     NVARCHAR(200)     NOT NULL,
+    quoc_gia        NVARCHAR(80)      NOT NULL,
+    khu_vuc         VARCHAR(40)       NOT NULL, -- CHAU_A, CHAU_AU, BAC_MY, CHAU_DAI_DUONG...
+    loai_doi_tac    VARCHAR(40)       NOT NULL, -- TRUONG_DAI_HOC, VIEN_NC, TO_CHUC_QT, DOANH_NGHIEP
+    website         VARCHAR(180)      NULL,
+    ho_so_nang_luc  VARCHAR(255)      NULL,
+    trang_thai      VARCHAR(25)       NOT NULL CONSTRAINT DF_DOI_TAC_trang_thai DEFAULT ('HOAT_DONG'),
+
+    CONSTRAINT PK_DOI_TAC PRIMARY KEY (id_doi_tac),
+    CONSTRAINT UQ_DOI_TAC_ma_doi_tac UNIQUE (ma_doi_tac)
+);
+GO
+
+CREATE TABLE dbo.THOA_THUAN (
+    id_thoa_thuan       INT IDENTITY(1,1) NOT NULL,
+    so_hieu             VARCHAR(50)       NOT NULL,
+    loai_van_ban        VARCHAR(20)       NOT NULL, -- MOU, MOA, PHU_LUC
+    id_thoa_thuan_cha   INT               NULL,
+    ngay_ky             DATE              NOT NULL,
+    ngay_hieu_luc       DATE              NOT NULL,
+    ngay_het_han        DATE              NULL,
+    la_khong_thoi_han   BIT               NOT NULL CONSTRAINT DF_THOA_THUAN_kth DEFAULT (0),
+    pham_vi_hop_tac     NVARCHAR(255)     NOT NULL,
+    id_don_vi_phu_trach INT               NOT NULL,
+    id_chuyen_vien      INT               NOT NULL,
+    id_quyet_dinh       INT               NULL,
+    file_van_ban        VARCHAR(255)      NULL,
+    trang_thai          VARCHAR(25)       NOT NULL CONSTRAINT DF_THOA_THUAN_trang_thai DEFAULT ('HIEU_LUC'),
+
+    CONSTRAINT PK_THOA_THUAN PRIMARY KEY (id_thoa_thuan),
+    CONSTRAINT UQ_THOA_THUAN_so_hieu UNIQUE (so_hieu),
+    CONSTRAINT FK_THOA_THUAN_cha FOREIGN KEY (id_thoa_thuan_cha) REFERENCES dbo.THOA_THUAN(id_thoa_thuan),
+    CONSTRAINT FK_THOA_THUAN_DON_VI FOREIGN KEY (id_don_vi_phu_trach) REFERENCES dbo.DON_VI(id_don_vi),
+    CONSTRAINT FK_THOA_THUAN_NHAN_SU FOREIGN KEY (id_chuyen_vien) REFERENCES dbo.NHAN_SU(id_nhan_su),
+    CONSTRAINT FK_THOA_THUAN_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES dbo.QUYET_DINH(id_quyet_dinh),
+    CONSTRAINT CK_THOA_THUAN_loai CHECK (loai_van_ban IN ('MOU', 'MOA', 'PHU_LUC')),
+    CONSTRAINT CK_THOA_THUAN_hieu_luc CHECK (
+        (la_khong_thoi_han = 1 AND ngay_het_han IS NULL)
+        OR (la_khong_thoi_han = 0 AND ngay_het_han IS NOT NULL AND ngay_het_han >= ngay_hieu_luc)
+    )
+);
+GO
+
+CREATE TABLE dbo.THOA_THUAN_DOI_TAC (
+    id_thoa_thuan  INT           NOT NULL,
+    id_doi_tac     INT           NOT NULL,
+    vai_tro_ky     VARCHAR(40)   NOT NULL, -- BEN_KY_CHINH, DONG_KY_KET, DOI_TAC_LIEN_KET
+    ghi_chu        NVARCHAR(200) NULL,
+
+    CONSTRAINT PK_THOA_THUAN_DOI_TAC PRIMARY KEY (id_thoa_thuan, id_doi_tac),
+    CONSTRAINT FK_TTDT_THOA_THUAN FOREIGN KEY (id_thoa_thuan) REFERENCES dbo.THOA_THUAN(id_thoa_thuan),
+    CONSTRAINT FK_TTDT_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES dbo.DOI_TAC(id_doi_tac)
+);
+GO
+
+CREATE TABLE dbo.CHI_TIEU_THOA_THUAN (
+    id_chi_tieu        INT IDENTITY(1,1) NOT NULL,
+    id_thoa_thuan      INT               NOT NULL,
+    id_hoc_ky          INT               NOT NULL,
+    chieu_trao_doi     VARCHAR(15)       NOT NULL, -- OUTBOUND, INBOUND
+    bac_dao_tao        VARCHAR(30)       NOT NULL, -- DAI_HOC, THAC_SI, TIEN_SI
+    so_luong_chi_tieu  INT               NOT NULL,
+    so_luong_da_dung   INT               NOT NULL CONSTRAINT DF_CTTT_da_dung DEFAULT (0),
+    ghi_chu            NVARCHAR(200)     NULL,
+
+    CONSTRAINT PK_CHI_TIEU_THOA_THUAN PRIMARY KEY (id_chi_tieu),
+    CONSTRAINT FK_CTTT_THOA_THUAN FOREIGN KEY (id_thoa_thuan) REFERENCES dbo.THOA_THUAN(id_thoa_thuan),
+    CONSTRAINT FK_CTTT_HOC_KY FOREIGN KEY (id_hoc_ky) REFERENCES dbo.HOC_KY(id_hoc_ky),
+    CONSTRAINT CK_CTTT_chieu CHECK (chieu_trao_doi IN ('OUTBOUND', 'INBOUND')),
+    CONSTRAINT CK_CTTT_so_luong CHECK (so_luong_chi_tieu > 0 AND so_luong_da_dung >= 0 AND so_luong_da_dung <= so_luong_chi_tieu)
+);
+GO
+
+/* ============================================================================
+   PHẦN 2 (MT2 • N2): QUẢN LÝ DỰ ÁN HỢP TÁC QUỐC TẾ — 4 bảng
+   ============================================================================ */
+
+CREATE TABLE dbo.NHA_TAI_TRO (
+    id_nha_tai_tro   INT IDENTITY(1,1) NOT NULL,
+    ma_tai_tro       VARCHAR(30)       NOT NULL,
+    ten_nha_tai_tro  NVARCHAR(200)     NOT NULL,
+    loai_to_chuc     VARCHAR(50)       NOT NULL, -- QUY_QUOC_TE, CHINH_PHU, DOANH_NGHIEP, TRUONG_DAI_HOC
+    quoc_gia         NVARCHAR(80)      NOT NULL,
+    id_doi_tac       INT               NULL,
+    lien_he          NVARCHAR(150)     NULL,
+
+    CONSTRAINT PK_NHA_TAI_TRO PRIMARY KEY (id_nha_tai_tro),
+    CONSTRAINT UQ_NHA_TAI_TRO_ma UNIQUE (ma_tai_tro),
+    CONSTRAINT FK_NHA_TAI_TRO_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES dbo.DOI_TAC(id_doi_tac)
+);
+GO
+
+CREATE UNIQUE NONCLUSTERED INDEX UQ_NHA_TAI_TRO_id_doi_tac
+ON dbo.NHA_TAI_TRO(id_doi_tac)
+WHERE id_doi_tac IS NOT NULL;
+GO
+
+CREATE TABLE dbo.DU_AN (
+    id_du_an           INT IDENTITY(1,1) NOT NULL,
+    ma_du_an           VARCHAR(30)       NOT NULL,
+    ten_du_an          NVARCHAR(220)     NOT NULL,
+    thong_bao_call     NVARCHAR(255)     NULL,
+    id_nha_tai_tro     INT               NULL,
+    id_don_vi_chu_tri  INT               NOT NULL,
+    id_nguoi_phu_trach INT               NOT NULL,
+    id_quyet_dinh      INT               NULL,
+    tong_ngan_sach     DECIMAL(18,2)     NOT NULL CONSTRAINT DF_DU_AN_ns DEFAULT (0),
+    don_vi_tien_te     VARCHAR(10)       NOT NULL CONSTRAINT DF_DU_AN_tt DEFAULT ('USD'),
+    ngay_bat_dau       DATE              NULL,
+    ngay_ket_thuc      DATE              NULL,
+    giai_doan          VARCHAR(30)       NOT NULL, -- TIM_KIEM, DE_XUAT, CHO_DUYET, DANG_TRIEN_KHAI, NGHIEM_THU, HOAN_THANH, HUY
+    file_nghiem_thu    VARCHAR(255)      NULL,
+
+    CONSTRAINT PK_DU_AN PRIMARY KEY (id_du_an),
+    CONSTRAINT UQ_DU_AN_ma_du_an UNIQUE (ma_du_an),
+    CONSTRAINT FK_DU_AN_NHA_TAI_TRO FOREIGN KEY (id_nha_tai_tro) REFERENCES dbo.NHA_TAI_TRO(id_nha_tai_tro),
+    CONSTRAINT FK_DU_AN_DON_VI FOREIGN KEY (id_don_vi_chu_tri) REFERENCES dbo.DON_VI(id_don_vi),
+    CONSTRAINT FK_DU_AN_NHAN_SU FOREIGN KEY (id_nguoi_phu_trach) REFERENCES dbo.NHAN_SU(id_nhan_su),
+    CONSTRAINT FK_DU_AN_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES dbo.QUYET_DINH(id_quyet_dinh),
+    CONSTRAINT CK_DU_AN_ngan_sach CHECK (tong_ngan_sach >= 0),
+    CONSTRAINT CK_DU_AN_ngay CHECK (ngay_ket_thuc IS NULL OR ngay_bat_dau IS NULL OR ngay_ket_thuc >= ngay_bat_dau)
+);
+GO
+
+CREATE TABLE dbo.DU_AN_DOI_TAC (
+    id_du_an            INT           NOT NULL,
+    id_doi_tac          INT           NOT NULL,
+    vai_tro             VARCHAR(50)   NOT NULL, -- CHU_TRI, DONG_THUC_HIEN, HO_TRO
+    dong_gop_ngan_sach  DECIMAL(18,2) NOT NULL CONSTRAINT DF_DADT_dg DEFAULT (0),
+    ghi_chu             NVARCHAR(200) NULL,
+
+    CONSTRAINT PK_DU_AN_DOI_TAC PRIMARY KEY (id_du_an, id_doi_tac),
+    CONSTRAINT FK_DADT_DU_AN FOREIGN KEY (id_du_an) REFERENCES dbo.DU_AN(id_du_an),
+    CONSTRAINT FK_DADT_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES dbo.DOI_TAC(id_doi_tac),
+    CONSTRAINT CK_DADT_dg CHECK (dong_gop_ngan_sach >= 0)
+);
+GO
+
+CREATE TABLE dbo.MOC_TIEN_DO_DU_AN (
+    id_moc           INT IDENTITY(1,1) NOT NULL,
+    id_du_an         INT               NOT NULL,
+    ten_moc          NVARCHAR(180)     NOT NULL,
+    han_hoan_thanh   DATE              NOT NULL,
+    ngay_hoan_thanh  DATE              NULL,
+    trang_thai       VARCHAR(25)       NOT NULL CONSTRAINT DF_MOC_tt DEFAULT ('CHUA_BAT_DAU'),
+    file_bao_cao     VARCHAR(255)      NULL,
+    ghi_chu          NVARCHAR(200)     NULL,
+
+    CONSTRAINT PK_MOC_TIEN_DO_DU_AN PRIMARY KEY (id_moc),
+    CONSTRAINT FK_MOC_DU_AN FOREIGN KEY (id_du_an) REFERENCES dbo.DU_AN(id_du_an)
+);
+GO
+
+/* ============================================================================
+   PHẦN 3 (MT3 • N3 & N6): TRAO ĐỔI ĐI & CHƯƠNG TRÌNH KHÁC — 6 bảng
+   ============================================================================ */
+
+CREATE TABLE dbo.CHUONG_TRINH (
+    id_chuong_trinh    INT IDENTITY(1,1) NOT NULL,
+    ma_chuong_trinh    VARCHAR(30)       NOT NULL,
+    ten_chuong_trinh   NVARCHAR(200)     NOT NULL,
+    loai_chuong_trinh  VARCHAR(30)       NOT NULL, -- TRAO_DOI, CHUYEN_TIEP, NGAN_HAN, THUC_TAP, SONG_BANG
+    id_doi_tac         INT               NULL,
+    id_thoa_thuan      INT               NULL,
+    id_hoc_ky          INT               NOT NULL,
+    tieu_chi_tuyen     NVARCHAR(MAX)     NULL,
+    han_nop_ho_so      DATE              NOT NULL,
+    trang_thai         VARCHAR(25)       NOT NULL CONSTRAINT DF_CT_tt DEFAULT ('DANG_MO'),
+
+    CONSTRAINT PK_CHUONG_TRINH PRIMARY KEY (id_chuong_trinh),
+    CONSTRAINT UQ_CHUONG_TRINH_ma UNIQUE (ma_chuong_trinh),
+    CONSTRAINT FK_CT_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES dbo.DOI_TAC(id_doi_tac),
+    CONSTRAINT FK_CT_THOA_THUAN FOREIGN KEY (id_thoa_thuan) REFERENCES dbo.THOA_THUAN(id_thoa_thuan),
+    CONSTRAINT FK_CT_HOC_KY FOREIGN KEY (id_hoc_ky) REFERENCES dbo.HOC_KY(id_hoc_ky),
+    CONSTRAINT CK_CT_loai CHECK (loai_chuong_trinh IN ('TRAO_DOI', 'CHUYEN_TIEP', 'NGAN_HAN', 'THUC_TAP', 'SONG_BANG'))
+);
+GO
+
+CREATE TABLE dbo.HO_SO_TRAO_DOI_DI (
+    id_ho_so               INT IDENTITY(1,1) NOT NULL,
+    id_sinh_vien           INT               NOT NULL,
+    id_chuong_trinh        INT               NOT NULL,
+    id_doi_tac_duoc_chon   INT               NULL,
+    gpa_nop                DECIMAL(3,2)      NOT NULL,
+    diem_ngoai_ngu         VARCHAR(40)       NULL,
+    xac_minh_qldt          VARCHAR(25)       NOT NULL CONSTRAINT DF_HSTDD_qldt DEFAULT ('CHO_XAC_MINH'),
+    so_bien_lai_phi        VARCHAR(40)       NULL,
+    ngay_nhan_loa          DATE              NULL,
+    file_loa               VARCHAR(255)      NULL,
+    thu_tien_cu            VARCHAR(255)      NULL,
+    id_quyet_dinh          INT               NULL,
+    id_chuyen_vien         INT               NOT NULL,
+    trang_thai             VARCHAR(30)       NOT NULL CONSTRAINT DF_HSTDD_tt DEFAULT ('MOI_NOP'),
+
+    CONSTRAINT PK_HO_SO_TRAO_DOI_DI PRIMARY KEY (id_ho_so),
+    CONSTRAINT FK_HSTDD_SINH_VIEN FOREIGN KEY (id_sinh_vien) REFERENCES dbo.SINH_VIEN(id_sinh_vien),
+    CONSTRAINT FK_HSTDD_CHUONG_TRINH FOREIGN KEY (id_chuong_trinh) REFERENCES dbo.CHUONG_TRINH(id_chuong_trinh),
+    CONSTRAINT FK_HSTDD_DOI_TAC FOREIGN KEY (id_doi_tac_duoc_chon) REFERENCES dbo.DOI_TAC(id_doi_tac),
+    CONSTRAINT FK_HSTDD_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES dbo.QUYET_DINH(id_quyet_dinh),
+    CONSTRAINT FK_HSTDD_CHUYEN_VIEN FOREIGN KEY (id_chuyen_vien) REFERENCES dbo.NHAN_SU(id_nhan_su),
+    CONSTRAINT CK_HSTDD_gpa CHECK (gpa_nop >= 0 AND gpa_nop <= 4.00)
+);
+GO
+
+CREATE TABLE dbo.HO_SO_CHUONG_TRINH (
+    id_ung_tuyen          INT IDENTITY(1,1) NOT NULL,
+    id_sinh_vien          INT               NOT NULL,
+    id_chuong_trinh       INT               NOT NULL,
+    file_cv               VARCHAR(255)      NULL,
+    file_bang_diem        VARCHAR(255)      NULL,
+    chung_chi_nn          VARCHAR(80)       NULL,
+    file_thu_gioi_thieu   VARCHAR(255)      NULL,
+    ket_qua_sang_loc      VARCHAR(25)       NOT NULL CONSTRAINT DF_HSCT_sl DEFAULT ('CHO_SANG_LOC'),
+    ket_qua_phong_van     VARCHAR(25)       NULL,
+    id_quyet_dinh         INT               NULL,
+    trang_thai            VARCHAR(25)       NOT NULL CONSTRAINT DF_HSCT_tt DEFAULT ('MOI_NOP'),
+
+    CONSTRAINT PK_HO_SO_CHUONG_TRINH PRIMARY KEY (id_ung_tuyen),
+    CONSTRAINT FK_HSCT_SINH_VIEN FOREIGN KEY (id_sinh_vien) REFERENCES dbo.SINH_VIEN(id_sinh_vien),
+    CONSTRAINT FK_HSCT_CHUONG_TRINH FOREIGN KEY (id_chuong_trinh) REFERENCES dbo.CHUONG_TRINH(id_chuong_trinh),
+    CONSTRAINT FK_HSCT_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES dbo.QUYET_DINH(id_quyet_dinh)
+);
+GO
+
+CREATE TABLE dbo.NGUYEN_VONG_TRAO_DOI (
+    id_nguyen_vong  INT IDENTITY(1,1) NOT NULL,
+    id_ho_so        INT               NOT NULL,
+    thu_tu          INT               NOT NULL,
+    id_doi_tac      INT               NOT NULL,
+    id_chi_tieu     INT               NULL,
+    nganh_dang_ky   NVARCHAR(120)     NOT NULL,
+    ket_qua         VARCHAR(25)       NOT NULL CONSTRAINT DF_NVTD_kq DEFAULT ('CHO_XET'),
+
+    CONSTRAINT PK_NGUYEN_VONG_TRAO_DOI PRIMARY KEY (id_nguyen_vong),
+    CONSTRAINT UQ_NVTD_ho_so_thu_tu UNIQUE (id_ho_so, thu_tu),
+    CONSTRAINT FK_NVTD_HO_SO FOREIGN KEY (id_ho_so) REFERENCES dbo.HO_SO_TRAO_DOI_DI(id_ho_so),
+    CONSTRAINT FK_NVTD_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES dbo.DOI_TAC(id_doi_tac),
+    CONSTRAINT FK_NVTD_CHI_TIEU FOREIGN KEY (id_chi_tieu) REFERENCES dbo.CHI_TIEU_THOA_THUAN(id_chi_tieu),
+    CONSTRAINT CK_NVTD_thu_tu CHECK (thu_tu >= 1)
+);
+GO
+
+CREATE TABLE dbo.YEU_CAU_BIEN_DONG (
+    id_yeu_cau        INT IDENTITY(1,1) NOT NULL,
+    id_ho_so          INT               NOT NULL,
+    loai_bien_dong    VARCHAR(20)       NOT NULL, -- GIA_HAN, HUY
+    ly_do             NVARCHAR(255)     NOT NULL,
+    ngay_de_xuat      DATE              NOT NULL,
+    den_ngay_moi      DATE              NULL,
+    trang_thai_duyet  VARCHAR(25)       NOT NULL CONSTRAINT DF_YCBD_tt DEFAULT ('CHO_DUYET'),
+    id_quyet_dinh     INT               NULL,
+
+    CONSTRAINT PK_YEU_CAU_BIEN_DONG PRIMARY KEY (id_yeu_cau),
+    CONSTRAINT FK_YCBD_HO_SO FOREIGN KEY (id_ho_so) REFERENCES dbo.HO_SO_TRAO_DOI_DI(id_ho_so),
+    CONSTRAINT FK_YCBD_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES dbo.QUYET_DINH(id_quyet_dinh),
+    CONSTRAINT CK_YCBD_loai CHECK (loai_bien_dong IN ('GIA_HAN', 'HUY'))
+);
+GO
+
+CREATE TABLE dbo.BIEU_MAU_HO_SO (
+    id_bieu_mau        INT IDENTITY(1,1) NOT NULL,
+    id_ho_so           INT               NOT NULL,
+    ma_bieu_mau        VARCHAR(15)       NOT NULL, -- MAU_01 .. MAU_09
+    ten_bieu_mau       NVARCHAR(150)     NOT NULL,
+    ngay_nop           DATE              NOT NULL,
+    file_dinh_kem      VARCHAR(255)      NULL,
+    id_nguoi_xac_nhan  INT               NULL,
+    trang_thai         VARCHAR(25)       NOT NULL CONSTRAINT DF_BMHS_tt DEFAULT ('DA_NOP'),
+
+    CONSTRAINT PK_BIEU_MAU_HO_SO PRIMARY KEY (id_bieu_mau),
+    CONSTRAINT FK_BMHS_HO_SO FOREIGN KEY (id_ho_so) REFERENCES dbo.HO_SO_TRAO_DOI_DI(id_ho_so),
+    CONSTRAINT FK_BMHS_NHAN_SU FOREIGN KEY (id_nguoi_xac_nhan) REFERENCES dbo.NHAN_SU(id_nhan_su),
+    CONSTRAINT CK_BMHS_ma CHECK (ma_bieu_mau IN ('MAU_01','MAU_02','MAU_03','MAU_04','MAU_05','MAU_06','MAU_07','MAU_08','MAU_09'))
+);
+GO
+
+/* ============================================================================
+   PHẦN 4 (MT3 • N4): CÔNG NHẬN HỌC PHẦN & CHUYỂN ĐỔI TÍN CHỈ — 4 bảng
+   ============================================================================ */
+
+CREATE TABLE dbo.HOC_PHAN_DOI_TAC (
+    id_hp_dt        INT IDENTITY(1,1) NOT NULL,
+    id_doi_tac      INT               NOT NULL,
+    ma_hp_dt        VARCHAR(30)       NOT NULL,
+    ten_hp_dt       NVARCHAR(180)     NOT NULL,
+    so_tin_chi      DECIMAL(4,1)      NOT NULL,
+    mo_ta_de_cuong  VARCHAR(255)      NULL,
+
+    CONSTRAINT PK_HOC_PHAN_DOI_TAC PRIMARY KEY (id_hp_dt),
+    CONSTRAINT UQ_HPDT_doi_tac_ma UNIQUE (id_doi_tac, ma_hp_dt),
+    CONSTRAINT FK_HPDT_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES dbo.DOI_TAC(id_doi_tac),
+    CONSTRAINT CK_HPDT_tc CHECK (so_tin_chi > 0)
+);
+GO
+
+CREATE TABLE dbo.DANH_MUC_TUONG_DUONG (
+    id_tuong_duong   INT IDENTITY(1,1) NOT NULL,
+    id_hp_ftu        INT               NOT NULL,
+    id_hp_dt         INT               NOT NULL,
+    ty_le_quy_doi    DECIMAL(4,2)      NOT NULL CONSTRAINT DF_DMTD_tl DEFAULT (1.00),
+    id_don_vi_duyet  INT               NOT NULL,
+    ngay_hieu_luc    DATE              NOT NULL,
+    trang_thai       VARCHAR(20)       NOT NULL CONSTRAINT DF_DMTD_tt DEFAULT ('HIEU_LUC'),
+
+    CONSTRAINT PK_DANH_MUC_TUONG_DUONG PRIMARY KEY (id_tuong_duong),
+    CONSTRAINT UQ_DMTD_pair UNIQUE (id_hp_ftu, id_hp_dt),
+    CONSTRAINT FK_DMTD_HP_FTU FOREIGN KEY (id_hp_ftu) REFERENCES dbo.HOC_PHAN_FTU(id_hp_ftu),
+    CONSTRAINT FK_DMTD_HP_DT FOREIGN KEY (id_hp_dt) REFERENCES dbo.HOC_PHAN_DOI_TAC(id_hp_dt),
+    CONSTRAINT FK_DMTD_DON_VI FOREIGN KEY (id_don_vi_duyet) REFERENCES dbo.DON_VI(id_don_vi)
+);
+GO
+
+CREATE TABLE dbo.HO_SO_CONG_NHAN_TIN_CHI (
+    id_ho_so_cn             INT IDENTITY(1,1) NOT NULL,
+    id_ho_so                INT               NOT NULL,
+    ngay_tiep_nhan          DATE              NOT NULL,
+    minh_chung_quay_ve      VARCHAR(255)      NULL,
+    file_bang_diem_dt       VARCHAR(255)      NULL,
+    file_learning_agreement VARCHAR(255)      NULL,
+    ngay_gui_qldt           DATE              NULL,
+    id_quyet_dinh           INT               NULL,
+    trang_thai_edusoft      VARCHAR(30)       NOT NULL CONSTRAINT DF_HSCNC_edu DEFAULT ('CHUA_NHAP'),
+
+    CONSTRAINT PK_HO_SO_CONG_NHAN_TIN_CHI PRIMARY KEY (id_ho_so_cn),
+    CONSTRAINT UQ_HSCNC_id_ho_so UNIQUE (id_ho_so), -- 1:0..1 với HO_SO_TRAO_DOI_DI
+    CONSTRAINT FK_HSCNC_HO_SO FOREIGN KEY (id_ho_so) REFERENCES dbo.HO_SO_TRAO_DOI_DI(id_ho_so),
+    CONSTRAINT FK_HSCNC_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES dbo.QUYET_DINH(id_quyet_dinh)
+);
+GO
+
+CREATE TABLE dbo.CHI_TIET_CHUYEN_DIEM (
+    id_chi_tiet           INT IDENTITY(1,1) NOT NULL,
+    id_ho_so_cn           INT               NOT NULL,
+    id_hp_dt              INT               NOT NULL,
+    id_hp_ftu             INT               NULL,
+    id_tuong_duong        INT               NULL,
+    diem_doi_tac          VARCHAR(15)       NULL,
+    diem_quy_doi          VARCHAR(15)       NULL,
+    so_tin_chi_cn         INT               NOT NULL CONSTRAINT DF_CTCD_tc DEFAULT (0),
+    id_don_vi_cho_y_kien  INT               NULL,
+    y_kien_khoa           NVARCHAR(255)     NULL,
+    trang_thai_nhap       VARCHAR(25)       NOT NULL CONSTRAINT DF_CTCD_tt DEFAULT ('CHO_RA_SOAT'),
+
+    CONSTRAINT PK_CHI_TIET_CHUYEN_DIEM PRIMARY KEY (id_chi_tiet),
+    CONSTRAINT FK_CTCD_HSCNC FOREIGN KEY (id_ho_so_cn) REFERENCES dbo.HO_SO_CONG_NHAN_TIN_CHI(id_ho_so_cn),
+    CONSTRAINT FK_CTCD_HP_DT FOREIGN KEY (id_hp_dt) REFERENCES dbo.HOC_PHAN_DOI_TAC(id_hp_dt),
+    CONSTRAINT FK_CTCD_HP_FTU FOREIGN KEY (id_hp_ftu) REFERENCES dbo.HOC_PHAN_FTU(id_hp_ftu),
+    CONSTRAINT FK_CTCD_DMTD FOREIGN KEY (id_tuong_duong) REFERENCES dbo.DANH_MUC_TUONG_DUONG(id_tuong_duong),
+    CONSTRAINT FK_CTCD_DON_VI FOREIGN KEY (id_don_vi_cho_y_kien) REFERENCES dbo.DON_VI(id_don_vi)
+);
+GO
+
+/* ============================================================================
+   PHẦN 5 (MT3 • N5): TIẾP NHẬN & QUẢN LÝ SINH VIÊN QUỐC TẾ (INBOUND) — 3 bảng
+   ============================================================================ */
+
+CREATE TABLE dbo.SINH_VIEN_QUOC_TE (
+    id_svqt            INT IDENTITY(1,1) NOT NULL,
+    ma_sv_ftu          VARCHAR(25)       NULL,
+    ho_ten             NVARCHAR(120)     NOT NULL,
+    quoc_tich          NVARCHAR(60)      NOT NULL,
+    email              VARCHAR(120)      NOT NULL,
+    so_ho_chieu        VARCHAR(30)       NOT NULL,
+    han_ho_chieu       DATE              NOT NULL,
+    so_visa            VARCHAR(30)       NULL,
+    han_visa           DATE              NULL,
+    thong_tin_luu_tru  NVARCHAR(200)     NULL,
+    id_doi_tac_goc     INT               NOT NULL,
+
+    CONSTRAINT PK_SINH_VIEN_QUOC_TE PRIMARY KEY (id_svqt),
+    CONSTRAINT FK_SVQT_DOI_TAC FOREIGN KEY (id_doi_tac_goc) REFERENCES dbo.DOI_TAC(id_doi_tac)
+);
+GO
+
+CREATE UNIQUE NONCLUSTERED INDEX UQ_SVQT_ma_sv_ftu
+ON dbo.SINH_VIEN_QUOC_TE(ma_sv_ftu)
+WHERE ma_sv_ftu IS NOT NULL;
+GO
+
+CREATE TABLE dbo.HO_SO_INBOUND (
+    id_inbound         INT IDENTITY(1,1) NOT NULL,
+    id_svqt            INT               NOT NULL,
+    id_hoc_ky          INT               NOT NULL,
+    id_thoa_thuan      INT               NULL,
+    file_thu_tien_cu   VARCHAR(255)      NULL,
+    file_bang_diem_goc VARCHAR(255)      NULL,
+    file_loa           VARCHAR(255)      NULL,
+    ngay_cap_loa       DATE              NULL,
+    trang_thai         VARCHAR(25)       NOT NULL CONSTRAINT DF_HSI_tt DEFAULT ('MOI_NHAN'),
+
+    CONSTRAINT PK_HO_SO_INBOUND PRIMARY KEY (id_inbound),
+    CONSTRAINT FK_HSI_SVQT FOREIGN KEY (id_svqt) REFERENCES dbo.SINH_VIEN_QUOC_TE(id_svqt),
+    CONSTRAINT FK_HSI_HOC_KY FOREIGN KEY (id_hoc_ky) REFERENCES dbo.HOC_KY(id_hoc_ky),
+    CONSTRAINT FK_HSI_THOA_THUAN FOREIGN KEY (id_thoa_thuan) REFERENCES dbo.THOA_THUAN(id_thoa_thuan)
+);
+GO
+
+CREATE TABLE dbo.DANG_KY_HOC_PHAN_INBOUND (
+    id_dk_inbound    INT IDENTITY(1,1) NOT NULL,
+    id_inbound       INT               NOT NULL,
+    id_hp_ftu        INT               NOT NULL,
+    ma_lop_hp        VARCHAR(30)       NOT NULL,
+    id_giang_vien    INT               NULL,
+    diem_hoc_phan    DECIMAL(4,2)      NULL,
+    diem_chu         VARCHAR(5)        NULL,
+    trang_thai_diem  VARCHAR(25)       NOT NULL CONSTRAINT DF_DKHP_tt DEFAULT ('DANG_HOC'),
+
+    CONSTRAINT PK_DANG_KY_HOC_PHAN_INBOUND PRIMARY KEY (id_dk_inbound),
+    CONSTRAINT UQ_DKHP_inbound_hp UNIQUE (id_inbound, id_hp_ftu),
+    CONSTRAINT FK_DKHP_INBOUND FOREIGN KEY (id_inbound) REFERENCES dbo.HO_SO_INBOUND(id_inbound),
+    CONSTRAINT FK_DKHP_HP_FTU FOREIGN KEY (id_hp_ftu) REFERENCES dbo.HOC_PHAN_FTU(id_hp_ftu),
+    CONSTRAINT FK_DKHP_GV FOREIGN KEY (id_giang_vien) REFERENCES dbo.NHAN_SU(id_nhan_su),
+    CONSTRAINT CK_DKHP_diem CHECK (diem_hoc_phan IS NULL OR (diem_hoc_phan >= 0 AND diem_hoc_phan <= 10.00))
+);
+GO
+
+/* ============================================================================
+   PHẦN 6 (MT4 • N7): QUẢN LÝ ĐOÀN RA – ĐOÀN VÀO — 2 bảng
+   ============================================================================ */
+
+CREATE TABLE dbo.DOAN_CONG_TAC (
+    id_doan             INT IDENTITY(1,1) NOT NULL,
+    ma_doan             VARCHAR(30)       NOT NULL,
+    loai_doan           VARCHAR(20)       NOT NULL, -- DOAN_RA, DOAN_VAO
+    ten_doan            NVARCHAR(200)     NOT NULL,
+    muc_dich            NVARCHAR(255)     NOT NULL,
+    id_doi_tac          INT               NULL,
+    id_don_vi_chu_tri   INT               NOT NULL,
+    id_dau_moi          INT               NOT NULL,
+    ngay_bat_dau        DATE              NOT NULL,
+    ngay_ket_thuc       DATE              NOT NULL,
+    so_cong_van_moi     VARCHAR(50)       NULL,
+    trang_thai_an_ninh  VARCHAR(30)       NOT NULL CONSTRAINT DF_DOAN_an DEFAULT ('CHO_RA_SOAT'),
+    id_quyet_dinh       INT               NULL,
+    file_bao_cao_kq     VARCHAR(255)      NULL,
+
+    CONSTRAINT PK_DOAN_CONG_TAC PRIMARY KEY (id_doan),
+    CONSTRAINT UQ_DOAN_CONG_TAC_ma UNIQUE (ma_doan),
+    CONSTRAINT FK_DOAN_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES dbo.DOI_TAC(id_doi_tac),
+    CONSTRAINT FK_DOAN_DON_VI FOREIGN KEY (id_don_vi_chu_tri) REFERENCES dbo.DON_VI(id_don_vi),
+    CONSTRAINT FK_DOAN_NHAN_SU FOREIGN KEY (id_dau_moi) REFERENCES dbo.NHAN_SU(id_nhan_su),
+    CONSTRAINT FK_DOAN_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES dbo.QUYET_DINH(id_quyet_dinh),
+    CONSTRAINT CK_DOAN_loai CHECK (loai_doan IN ('DOAN_RA', 'DOAN_VAO')),
+    CONSTRAINT CK_DOAN_ngay CHECK (ngay_ket_thuc >= ngay_bat_dau)
+);
+GO
+
+CREATE TABLE dbo.THANH_VIEN_DOAN (
+    id_thanh_vien  INT IDENTITY(1,1) NOT NULL,
+    id_doan        INT               NOT NULL,
+    id_nhan_su     INT               NULL,
+    ho_ten         NVARCHAR(120)     NOT NULL,
+    to_chuc        NVARCHAR(150)     NOT NULL,
+    chuc_danh      NVARCHAR(80)      NULL,
+    vai_tro_doan   VARCHAR(40)       NOT NULL, -- TRUONG_DOAN, THANH_VIEN, GIANG_VIEN_TRAO_DOI
+    quoc_tich      NVARCHAR(60)      NOT NULL,
+    so_ho_chieu    VARCHAR(30)       NULL,
+    han_ho_chieu   DATE              NULL,
+
+    CONSTRAINT PK_THANH_VIEN_DOAN PRIMARY KEY (id_thanh_vien),
+    CONSTRAINT FK_TVD_DOAN FOREIGN KEY (id_doan) REFERENCES dbo.DOAN_CONG_TAC(id_doan),
+    CONSTRAINT FK_TVD_NHAN_SU FOREIGN KEY (id_nhan_su) REFERENCES dbo.NHAN_SU(id_nhan_su)
+);
+GO
+
+/* ============================================================================
+   PHẦN 7 (MT4 • N8): HỘI THẢO QUỐC TẾ & BIÊN, PHIÊN DỊCH — 4 bảng
+   ============================================================================ */
+
+CREATE TABLE dbo.HOI_THAO_QUOC_TE (
+    id_hoi_thao        INT IDENTITY(1,1) NOT NULL,
+    ma_hoi_thao        VARCHAR(30)       NOT NULL,
+    ten_hoi_thao       NVARCHAR(220)     NOT NULL,
+    chu_de             NVARCHAR(200)     NOT NULL,
+    noi_dung_tom_tat   NVARCHAR(MAX)     NULL,
+    ngay_bat_dau       DATETIME2         NOT NULL,
+    ngay_ket_thuc      DATETIME2         NOT NULL,
+    dia_diem           NVARCHAR(150)     NOT NULL,
+    nhu_cau_bpd        NVARCHAR(150)     NULL,
+    id_don_vi_chu_tri  INT               NOT NULL,
+    id_quyet_dinh      INT               NULL,
+    trang_thai         VARCHAR(25)       NOT NULL CONSTRAINT DF_HT_tt DEFAULT ('KE_HOACH'),
+
+    CONSTRAINT PK_HOI_THAO_QUOC_TE PRIMARY KEY (id_hoi_thao),
+    CONSTRAINT UQ_HOI_THAO_ma UNIQUE (ma_hoi_thao),
+    CONSTRAINT FK_HT_DON_VI FOREIGN KEY (id_don_vi_chu_tri) REFERENCES dbo.DON_VI(id_don_vi),
+    CONSTRAINT FK_HT_QUYET_DINH FOREIGN KEY (id_quyet_dinh) REFERENCES dbo.QUYET_DINH(id_quyet_dinh),
+    CONSTRAINT CK_HT_ngay CHECK (ngay_ket_thuc >= ngay_bat_dau)
+);
+GO
+
+CREATE TABLE dbo.KHACH_MOI_HOI_THAO (
+    id_khach_moi      INT IDENTITY(1,1) NOT NULL,
+    id_hoi_thao       INT               NOT NULL,
+    ho_ten            NVARCHAR(120)     NOT NULL,
+    to_chuc           NVARCHAR(150)     NOT NULL,
+    id_doi_tac        INT               NULL,
+    quoc_tich         NVARCHAR(60)      NOT NULL,
+    email             VARCHAR(120)      NULL,
+    vai_tro           VARCHAR(40)       NOT NULL, -- DIEN_GIA, DAI_BIEU, KHACH_MOI
+    xac_nhan_tham_du  VARCHAR(20)       NOT NULL CONSTRAINT DF_KM_xn DEFAULT ('CHO_XAC_NHAN'),
+
+    CONSTRAINT PK_KHACH_MOI_HOI_THAO PRIMARY KEY (id_khach_moi),
+    CONSTRAINT FK_KM_HOI_THAO FOREIGN KEY (id_hoi_thao) REFERENCES dbo.HOI_THAO_QUOC_TE(id_hoi_thao),
+    CONSTRAINT FK_KM_DOI_TAC FOREIGN KEY (id_doi_tac) REFERENCES dbo.DOI_TAC(id_doi_tac)
+);
+GO
+
+CREATE TABLE dbo.BIEN_PHIEN_DICH_VIEN (
+    id_bpdv        INT IDENTITY(1,1) NOT NULL,
+    ho_ten         NVARCHAR(120)     NOT NULL,
+    id_nhan_su     INT               NULL,
+    cap_ngon_ngu   VARCHAR(60)       NOT NULL, -- VI-EN, VI-JA, VI-FR...
+    chuyen_mon     VARCHAR(40)       NOT NULL, -- BIEN_DICH, PHIEN_DICH, CABIN
+    so_dien_thoai  VARCHAR(20)       NULL,
+    email          VARCHAR(120)      NULL,
+    trang_thai     VARCHAR(20)       NOT NULL CONSTRAINT DF_BPDV_tt DEFAULT ('SAN_SANG'),
+
+    CONSTRAINT PK_BIEN_PHIEN_DICH_VIEN PRIMARY KEY (id_bpdv),
+    CONSTRAINT FK_BPDV_NHAN_SU FOREIGN KEY (id_nhan_su) REFERENCES dbo.NHAN_SU(id_nhan_su)
+);
+GO
+
+CREATE UNIQUE NONCLUSTERED INDEX UQ_BPDV_id_nhan_su
+ON dbo.BIEN_PHIEN_DICH_VIEN(id_nhan_su)
+WHERE id_nhan_su IS NOT NULL;
+GO
+
+CREATE TABLE dbo.PHAN_CONG_BIEN_PHIEN_DICH (
+    id_phan_cong    INT IDENTITY(1,1) NOT NULL,
+    id_bpdv         INT               NOT NULL,
+    id_hoi_thao     INT               NULL,
+    id_doan         INT               NULL,
+    loai_cong_viec  VARCHAR(30)       NOT NULL, -- PHIEN_DICH_CABIN, PHIEN_DICH_NOI_TIEP, BIEN_DICH_TAI_LIEU
+    ngay_phan_cong  DATE              NOT NULL,
+    thoi_luong      VARCHAR(40)       NULL,
+    trang_thai      VARCHAR(25)       NOT NULL CONSTRAINT DF_PCBPD_tt DEFAULT ('DA_PHAN_CONG'),
+
+    CONSTRAINT PK_PHAN_CONG_BIEN_PHIEN_DICH PRIMARY KEY (id_phan_cong),
+    CONSTRAINT FK_PCBPD_BPDV FOREIGN KEY (id_bpdv) REFERENCES dbo.BIEN_PHIEN_DICH_VIEN(id_bpdv),
+    CONSTRAINT FK_PCBPD_HOI_THAO FOREIGN KEY (id_hoi_thao) REFERENCES dbo.HOI_THAO_QUOC_TE(id_hoi_thao),
+    CONSTRAINT FK_PCBPD_DOAN FOREIGN KEY (id_doan) REFERENCES dbo.DOAN_CONG_TAC(id_doan),
+    CONSTRAINT CK_PCBPD_target CHECK (id_hoi_thao IS NOT NULL OR id_doan IS NOT NULL)
+);
+GO
+
+/* ============================================================================
+   PHẦN 8 (MT4 • N9 — MỞ RỘNG): BÁO CÁO & THỐNG KÊ ĐỐI NGOẠI — 2 bảng + 1 VIEW
+   ============================================================================ */
+
+CREATE TABLE dbo.BAO_CAO_DOI_NGOAI (
+    id_bao_cao        INT IDENTITY(1,1) NOT NULL,
+    ma_bao_cao        VARCHAR(30)       NOT NULL,
+    tieu_de           NVARCHAR(200)     NOT NULL,
+    loai_bao_cao      VARCHAR(35)       NOT NULL, -- KE_HOACH_HOI_THAO, THONG_KE_DINH_KY, DOT_XUAT
+    ky_bao_cao        VARCHAR(20)       NOT NULL, -- VD: 2026-HK1, 2026-Q4, 2026
+    id_hoc_ky         INT               NULL,
+    id_hoi_thao       INT               NULL,
+    don_vi_nhan       NVARCHAR(150)     NOT NULL,
+    id_nguoi_lap      INT               NOT NULL,
+    id_nguoi_ra_soat  INT               NULL,
+    file_bao_cao      VARCHAR(255)      NULL,
+    trang_thai        VARCHAR(25)       NOT NULL CONSTRAINT DF_BCDN_tt DEFAULT ('DU_THAO'),
+
+    CONSTRAINT PK_BAO_CAO_DOI_NGOAI PRIMARY KEY (id_bao_cao),
+    CONSTRAINT UQ_BCDN_ma UNIQUE (ma_bao_cao),
+    CONSTRAINT FK_BCDN_HOC_KY FOREIGN KEY (id_hoc_ky) REFERENCES dbo.HOC_KY(id_hoc_ky),
+    CONSTRAINT FK_BCDN_HOI_THAO FOREIGN KEY (id_hoi_thao) REFERENCES dbo.HOI_THAO_QUOC_TE(id_hoi_thao),
+    CONSTRAINT FK_BCDN_NGUOI_LAP FOREIGN KEY (id_nguoi_lap) REFERENCES dbo.NHAN_SU(id_nhan_su),
+    CONSTRAINT FK_BCDN_RA_SOAT FOREIGN KEY (id_nguoi_ra_soat) REFERENCES dbo.NHAN_SU(id_nhan_su)
+);
+GO
+
+CREATE TABLE dbo.NHAT_KY_PHAT_HANH_BAO_CAO (
+    id_nhat_ky      INT IDENTITY(1,1) NOT NULL,
+    id_bao_cao      INT               NOT NULL,
+    phien_ban       VARCHAR(15)       NOT NULL,
+    ngay_phat_hanh  DATETIME2         NOT NULL,
+    kenh_gui        VARCHAR(40)       NOT NULL, -- CONG_VAN_DIEN_TU, EMAIL, BAN_GIAY
+    noi_nhan        NVARCHAR(150)     NOT NULL,
+    id_nguoi_gui    INT               NOT NULL,
+    trang_thai_gui  VARCHAR(25)       NOT NULL CONSTRAINT DF_NKPH_tt DEFAULT ('DA_GUI'),
+
+    CONSTRAINT PK_NHAT_KY_PHAT_HANH_BAO_CAO PRIMARY KEY (id_nhat_ky),
+    CONSTRAINT FK_NKPH_BAO_CAO FOREIGN KEY (id_bao_cao) REFERENCES dbo.BAO_CAO_DOI_NGOAI(id_bao_cao),
+    CONSTRAINT FK_NKPH_NGUOI_GUI FOREIGN KEY (id_nguoi_gui) REFERENCES dbo.NHAN_SU(id_nhan_su)
+);
+GO
+
+/* ============================================================================
+   SQL VIEW TỔNG HỢP: dbo.vw_ia_foreign_affairs_stats (N9)
+   Tổng hợp số liệu theo từng kỳ học từ N1–N8
+   ============================================================================ */
+CREATE OR ALTER VIEW dbo.vw_ia_foreign_affairs_stats
+AS
+SELECT
+    hk.ma_hoc_ky                                                                          AS ky_bao_cao,
+    (SELECT COUNT(*)
+     FROM dbo.DOI_TAC dt
+     WHERE dt.trang_thai = 'HOAT_DONG')                                                   AS so_doi_tac_active,
+    (SELECT COUNT(*)
+     FROM dbo.THOA_THUAN tt
+     WHERE tt.trang_thai = 'HIEU_LUC'
+       AND tt.ngay_hieu_luc <= hk.ngay_ket_thuc
+       AND (tt.la_khong_thoi_han = 1 OR tt.ngay_het_han >= hk.ngay_bat_dau))              AS so_mou_moa_hieu_luc,
+    (SELECT COUNT(*)
+     FROM dbo.DU_AN da
+     WHERE da.giai_doan IN ('DANG_TRIEN_KHAI', 'NGHIEM_THU')
+       AND (da.ngay_bat_dau IS NULL OR da.ngay_bat_dau <= hk.ngay_ket_thuc)
+       AND (da.ngay_ket_thuc IS NULL OR da.ngay_ket_thuc >= hk.ngay_bat_dau))             AS so_du_an_dang_chay,
+    ISNULL((SELECT SUM(da.tong_ngan_sach)
+            FROM dbo.DU_AN da
+            WHERE da.giai_doan IN ('DANG_TRIEN_KHAI', 'NGHIEM_THU', 'HOAN_THANH')
+              AND (da.ngay_bat_dau IS NULL OR da.ngay_bat_dau <= hk.ngay_ket_thuc)
+              AND (da.ngay_ket_thuc IS NULL OR da.ngay_ket_thuc >= hk.ngay_bat_dau)), 0)  AS tong_ngan_sach_du_an,
+    (SELECT COUNT(*)
+     FROM dbo.HO_SO_TRAO_DOI_DI hs
+     INNER JOIN dbo.CHUONG_TRINH ct ON ct.id_chuong_trinh = hs.id_chuong_trinh
+     WHERE ct.id_hoc_ky = hk.id_hoc_ky
+       AND hs.trang_thai IN ('TRUNG_TUYEN', 'DA_CU_DI', 'GIA_HAN', 'DA_VE'))              AS so_sv_outbound,
+    (SELECT COUNT(*)
+     FROM dbo.HO_SO_INBOUND hi
+     WHERE hi.id_hoc_ky = hk.id_hoc_ky
+       AND hi.trang_thai IN ('DA_CAP_LOA', 'DANG_HOC', 'HOAN_THANH'))                     AS so_sv_inbound,
+    (SELECT COUNT(*)
+     FROM dbo.DOAN_CONG_TAC dct
+     WHERE dct.ngay_bat_dau BETWEEN hk.ngay_bat_dau AND hk.ngay_ket_thuc)                 AS so_doan_ra_vao,
+    (SELECT COUNT(*)
+     FROM dbo.HOI_THAO_QUOC_TE ht
+     WHERE CAST(ht.ngay_bat_dau AS DATE) BETWEEN hk.ngay_bat_dau AND hk.ngay_ket_thuc)    AS so_hoi_thao_quoc_te
+FROM dbo.HOC_KY hk;
+GO
+
+/* ============================================================================
+   CHỈ MỤC PHỤ (INDEXES) TỐI ƯU TRUY VẤN KHÓA NGOẠI HAY DÙNG
+   ============================================================================ */
+CREATE NONCLUSTERED INDEX IX_THOA_THUAN_hieu_luc ON dbo.THOA_THUAN(trang_thai, la_khong_thoi_han, ngay_het_han);
+CREATE NONCLUSTERED INDEX IX_DU_AN_giai_doan ON dbo.DU_AN(giai_doan, id_don_vi_chu_tri);
+CREATE NONCLUSTERED INDEX IX_HSTDD_ct_tt ON dbo.HO_SO_TRAO_DOI_DI(id_chuong_trinh, trang_thai);
+CREATE NONCLUSTERED INDEX IX_HSI_hk_tt ON dbo.HO_SO_INBOUND(id_hoc_ky, trang_thai);
+CREATE NONCLUSTERED INDEX IX_DOAN_ngay ON dbo.DOAN_CONG_TAC(ngay_bat_dau, ngay_ket_thuc, loai_doan);
+CREATE NONCLUSTERED INDEX IX_HT_ngay ON dbo.HOI_THAO_QUOC_TE(ngay_bat_dau, trang_thai);
+GO
+</script>
+
+  <script>
+    // =========================================================================
+    // DATA MODEL (tự động đồng bộ từ erd_htptqt_ftu.html)
+    // =========================================================================
+    const ZONES = [
+      { id: 'N1', label: 'MT1 • N1: Đối tác & MOU/MOA', x: 32, y: 24, w: 662, h: 680, color: '#3b82f6' },
+      { id: 'CORE', label: 'Danh mục nền tảng (Master Data)', x: 806, y: 24, w: 1002, h: 600, color: '#64748b' },
+      { id: 'N7', label: 'MT4 • N7: Đoàn ra – Đoàn vào', x: 1946, y: 24, w: 672, h: 600, color: '#f59e0b' },
+      { id: 'N2', label: 'MT2 • N2: Dự án HTQT', x: 32, y: 726, w: 662, h: 740, color: '#10b981' },
+      { id: 'N36', label: 'MT3 • N3 (Trao đổi đi) & N6 (Chương trình khác)', x: 806, y: 696, w: 1002, h: 790, color: '#8b5cf6' },
+      { id: 'N8', label: 'MT4 • N8: Hội thảo quốc tế & Biên/phiên dịch', x: 1946, y: 696, w: 672, h: 790, color: '#ef4444' },
+      { id: 'N5', label: 'MT3 • N5: Sinh viên quốc tế (Inbound)', x: 32, y: 1528, w: 662, h: 680, color: '#06b6d4' },
+      { id: 'N4', label: 'MT3 • N4: Công nhận học phần & Chuyển đổi tín chỉ', x: 806, y: 1528, w: 1002, h: 680, color: '#a855f7' },
+      { id: 'N9', label: 'MT4 • N9: Báo cáo & Thống kê đối ngoại (Mở rộng)', x: 1946, y: 1528, w: 672, h: 680, color: '#ec4899' }
+    ];
+
+    const MODULES = [
+      { id: 'ALL', label: 'Tất cả (35 + View)', color: 'var(--primary)' },
+      { id: 'CORE', label: 'Nền tảng', color: '#64748b' },
+      { id: 'N1', label: 'MT1 • N1 Đối tác/MOU', color: '#3b82f6' },
+      { id: 'N2', label: 'MT2 • N2 Dự án', color: '#10b981' },
+      { id: 'N3', label: 'MT3 • N3 Trao đổi đi', color: '#8b5cf6' },
+      { id: 'N4', label: 'MT3 • N4 Chuyển điểm', color: '#a855f7' },
+      { id: 'N5', label: 'MT3 • N5 SV quốc tế', color: '#06b6d4' },
+      { id: 'N6', label: 'MT3 • N6 CT khác', color: '#7c3aed' },
+      { id: 'N7', label: 'MT4 • N7 Đoàn ra–vào', color: '#f59e0b' },
+      { id: 'N8', label: 'MT4 • N8 Hội thảo/BPD', color: '#ef4444' },
+      { id: 'N9', label: 'MT4 • N9 Báo cáo', color: '#ec4899' }
+    ];
+
+    const TABLE_W = 278;
+    const HEADER_H = 38;
+    const ROW_H = 22;
+    const PAD_B = 8;
+
+    const DEFAULT_TABLES = [
+      // ==================== CORE / MASTER DATA ====================
+      {
+        id: 'DON_VI', module: 'CORE', x: 840, y: 74,
+        desc: 'Khoa, Viện, Phòng ban nội bộ FTU (P. HTPTQT, P. QLĐT, P. KH-TC, P. CTCT&SV, P. HC-TH, P. QLKH, các Khoa...).',
+        cols: [
+          { n: 'id_don_vi', t: 'INT', k: 'PK' },
+          { n: 'ma_don_vi', t: 'VARCHAR(30)', k: 'UQ' },
+          { n: 'ten_don_vi', t: 'NVARCHAR(150)' },
+          { n: 'loai_don_vi', t: 'VARCHAR(30)' },
+          { n: 'id_don_vi_cha', t: 'INT?', k: 'FK' },
+          { n: 'trang_thai', t: 'VARCHAR(20)' }
+        ]
+      },
+      {
+        id: 'NHAN_SU', module: 'CORE', x: 1170, y: 74,
+        desc: 'Cán bộ, chuyên viên khu vực/dự án/inbound/outbound, giảng viên, Lãnh đạo Phòng, BGH.',
+        cols: [
+          { n: 'id_nhan_su', t: 'INT', k: 'PK' },
+          { n: 'ma_can_bo', t: 'VARCHAR(30)', k: 'UQ' },
+          { n: 'ho_ten', t: 'NVARCHAR(120)' },
+          { n: 'email', t: 'VARCHAR(120)' },
+          { n: 'chuc_vu', t: 'NVARCHAR(80)' },
+          { n: 'vai_tro_htqt', t: 'VARCHAR(40)' },
+          { n: 'id_don_vi', t: 'INT', k: 'FK' },
+          { n: 'so_dien_thoai', t: 'VARCHAR(20)' }
+        ]
+      },
+      {
+        id: 'QUYET_DINH', module: 'CORE', x: 1500, y: 74,
+        desc: 'Văn bản quyết định dùng chung do BGH ký duyệt (MOU, dự án, cử SV đi/gia hạn/hủy, tiếp nhận về, N6, đoàn, hội thảo).',
+        cols: [
+          { n: 'id_quyet_dinh', t: 'INT', k: 'PK' },
+          { n: 'so_quyet_dinh', t: 'VARCHAR(50)', k: 'UQ' },
+          { n: 'loai_quyet_dinh', t: 'VARCHAR(40)' },
+          { n: 'trich_yeu', t: 'NVARCHAR(255)' },
+          { n: 'ngay_ky', t: 'DATE' },
+          { n: 'ngay_hieu_luc', t: 'DATE' },
+          { n: 'nguoi_ky', t: 'NVARCHAR(120)' },
+          { n: 'file_dinh_kem', t: 'VARCHAR(255)' }
+        ]
+      },
+      {
+        id: 'HOC_KY', module: 'CORE', x: 840, y: 318,
+        desc: 'Kỳ học / năm học phục vụ chỉ tiêu MOU, đợt xét chọn, SV quốc tế và thống kê báo cáo.',
+        cols: [
+          { n: 'id_hoc_ky', t: 'INT', k: 'PK' },
+          { n: 'ma_hoc_ky', t: 'VARCHAR(20)', k: 'UQ' },
+          { n: 'ten_hoc_ky', t: 'NVARCHAR(60)' },
+          { n: 'nam_hoc', t: 'VARCHAR(15)' },
+          { n: 'ngay_bat_dau', t: 'DATE' },
+          { n: 'ngay_ket_thuc', t: 'DATE' }
+        ]
+      },
+      {
+        id: 'SINH_VIEN', module: 'CORE', x: 1170, y: 342,
+        desc: 'Sinh viên chính quy FTU (đồng bộ từ Edusoft/P. QLĐT).',
+        cols: [
+          { n: 'id_sinh_vien', t: 'INT', k: 'PK' },
+          { n: 'ma_sv', t: 'VARCHAR(20)', k: 'UQ' },
+          { n: 'ho_ten', t: 'NVARCHAR(120)' },
+          { n: 'ngay_sinh', t: 'DATE' },
+          { n: 'email_ftu', t: 'VARCHAR(120)' },
+          { n: 'id_don_vi', t: 'INT', k: 'FK' },
+          { n: 'nganh_hoc', t: 'NVARCHAR(100)' },
+          { n: 'khoa_hoc', t: 'VARCHAR(20)' },
+          { n: 'gpa_tich_luy', t: 'DECIMAL(3,2)' },
+          { n: 'ngoai_ngu', t: 'VARCHAR(60)' }
+        ]
+      },
+      {
+        id: 'HOC_PHAN_FTU', module: 'CORE', x: 1500, y: 364,
+        desc: 'Danh mục học phần chuẩn của FTU (dùng cho quy đổi tín chỉ N4 và đăng ký học phần Inbound N5).',
+        cols: [
+          { n: 'id_hp_ftu', t: 'INT', k: 'PK' },
+          { n: 'ma_hp_ftu', t: 'VARCHAR(25)', k: 'UQ' },
+          { n: 'ten_hp_ftu', t: 'NVARCHAR(150)' },
+          { n: 'so_tin_chi', t: 'INT' },
+          { n: 'id_don_vi', t: 'INT', k: 'FK' },
+          { n: 'mo_cho_inbound', t: 'BOOLEAN' }
+        ]
+      },
+
+      // ==================== MT1 • N1 ====================
+      {
+        id: 'DOI_TAC', module: 'N1', x: 60, y: 74,
+        desc: 'Hồ sơ pháp nhân đối tác quốc tế (trường đại học, viện nghiên cứu, tổ chức, doanh nghiệp).',
+        cols: [
+          { n: 'id_doi_tac', t: 'INT', k: 'PK' },
+          { n: 'ma_doi_tac', t: 'VARCHAR(30)', k: 'UQ' },
+          { n: 'ten_doi_tac', t: 'NVARCHAR(200)' },
+          { n: 'quoc_gia', t: 'NVARCHAR(80)' },
+          { n: 'khu_vuc', t: 'VARCHAR(40)' },
+          { n: 'loai_doi_tac', t: 'VARCHAR(40)' },
+          { n: 'website', t: 'VARCHAR(180)' },
+          { n: 'ho_so_nang_luc', t: 'VARCHAR(255)' },
+          { n: 'trang_thai', t: 'VARCHAR(25)' }
+        ]
+      },
+      {
+        id: 'THOA_THUAN', module: 'N1', x: 390, y: 74,
+        desc: 'Văn bản MOU, MOA và Phụ lục (tự tham chiếu id_thoa_thuan_cha). Hỗ trợ thỏa thuận không thời hạn (la_khong_thoi_han = TRUE, ngay_het_han = NULL).',
+        cols: [
+          { n: 'id_thoa_thuan', t: 'INT', k: 'PK' },
+          { n: 'so_hieu', t: 'VARCHAR(50)', k: 'UQ' },
+          { n: 'loai_van_ban', t: 'VARCHAR(20)' },
+          { n: 'id_thoa_thuan_cha', t: 'INT?', k: 'FK' },
+          { n: 'ngay_ky', t: 'DATE' },
+          { n: 'ngay_hieu_luc', t: 'DATE' },
+          { n: 'ngay_het_han', t: 'DATE?' },
+          { n: 'la_khong_thoi_han', t: 'BOOLEAN' },
+          { n: 'pham_vi_hop_tac', t: 'NVARCHAR(255)' },
+          { n: 'id_don_vi_phu_trach', t: 'INT', k: 'FK' },
+          { n: 'id_chuyen_vien', t: 'INT', k: 'FK' },
+          { n: 'id_quyet_dinh', t: 'INT?', k: 'FK' },
+          { n: 'file_van_ban', t: 'VARCHAR(255)' },
+          { n: 'trang_thai', t: 'VARCHAR(25)' }
+        ]
+      },
+      {
+        id: 'THOA_THUAN_DOI_TAC', module: 'N1', x: 60, y: 390,
+        desc: 'Bảng nối N:M hỗ trợ cả MOU/MOA song phương và đa phương.',
+        cols: [
+          { n: 'id_thoa_thuan', t: 'INT', k: 'PK,FK' },
+          { n: 'id_doi_tac', t: 'INT', k: 'PK,FK' },
+          { n: 'vai_tro_ky', t: 'VARCHAR(40)' },
+          { n: 'ghi_chu', t: 'NVARCHAR(200)' }
+        ]
+      },
+      {
+        id: 'CHI_TIEU_THOA_THUAN', module: 'N1', x: 390, y: 472,
+        desc: 'Chỉ tiêu trao đổi Outbound / Inbound gắn theo từng văn bản thỏa thuận và học kỳ/năm học.',
+        cols: [
+          { n: 'id_chi_tieu', t: 'INT', k: 'PK' },
+          { n: 'id_thoa_thuan', t: 'INT', k: 'FK' },
+          { n: 'id_hoc_ky', t: 'INT', k: 'FK' },
+          { n: 'chieu_trao_doi', t: 'VARCHAR(15)' },
+          { n: 'bac_dao_tao', t: 'VARCHAR(30)' },
+          { n: 'so_luong_chi_tieu', t: 'INT' },
+          { n: 'so_luong_da_dung', t: 'INT' },
+          { n: 'ghi_chu', t: 'NVARCHAR(200)' }
+        ]
+      },
+
+      // ==================== MT2 • N2 ====================
+      {
+        id: 'NHA_TAI_TRO', module: 'N2', x: 60, y: 774,
+        desc: 'Tổ chức/quỹ tài trợ dự án quốc tế (có thể đồng thời là đối tác trong DOI_TAC).',
+        cols: [
+          { n: 'id_nha_tai_tro', t: 'INT', k: 'PK' },
+          { n: 'ma_tai_tro', t: 'VARCHAR(30)', k: 'UQ' },
+          { n: 'ten_nha_tai_tro', t: 'NVARCHAR(200)' },
+          { n: 'loai_to_chuc', t: 'VARCHAR(50)' },
+          { n: 'quoc_gia', t: 'NVARCHAR(80)' },
+          { n: 'id_doi_tac', t: 'INT?', k: 'FK' },
+          { n: 'lien_he', t: 'NVARCHAR(150)' }
+        ]
+      },
+      {
+        id: 'DU_AN', module: 'N2', x: 390, y: 774,
+        desc: 'Vòng đời dự án HTQT từ tìm kiếm nguồn tài trợ (call) đến hoàn thành, nghiệm thu.',
+        cols: [
+          { n: 'id_du_an', t: 'INT', k: 'PK' },
+          { n: 'ma_du_an', t: 'VARCHAR(30)', k: 'UQ' },
+          { n: 'ten_du_an', t: 'NVARCHAR(220)' },
+          { n: 'thong_bao_call', t: 'NVARCHAR(255)' },
+          { n: 'id_nha_tai_tro', t: 'INT?', k: 'FK' },
+          { n: 'id_don_vi_chu_tri', t: 'INT', k: 'FK' },
+          { n: 'id_nguoi_phu_trach', t: 'INT', k: 'FK' },
+          { n: 'id_quyet_dinh', t: 'INT?', k: 'FK' },
+          { n: 'tong_ngan_sach', t: 'DECIMAL(18,2)' },
+          { n: 'don_vi_tien_te', t: 'VARCHAR(10)' },
+          { n: 'ngay_bat_dau', t: 'DATE?' },
+          { n: 'ngay_ket_thuc', t: 'DATE?' },
+          { n: 'giai_doan', t: 'VARCHAR(30)' },
+          { n: 'file_nghiem_thu', t: 'VARCHAR(255)' }
+        ]
+      },
+      {
+        id: 'DU_AN_DOI_TAC', module: 'N2', x: 60, y: 1090,
+        desc: 'Bảng nối N:M quản lý đa đối tác quốc tế cùng tham gia một dự án HTQT.',
+        cols: [
+          { n: 'id_du_an', t: 'INT', k: 'PK,FK' },
+          { n: 'id_doi_tac', t: 'INT', k: 'PK,FK' },
+          { n: 'vai_tro', t: 'VARCHAR(50)' },
+          { n: 'dong_gop_ngan_sach', t: 'DECIMAL(18,2)' },
+          { n: 'ghi_chu', t: 'NVARCHAR(200)' }
+        ]
+      },
+      {
+        id: 'MOC_TIEN_DO_DU_AN', module: 'N2', x: 390, y: 1188,
+        desc: 'Các mốc tiến độ, sản phẩm bàn giao, báo cáo định kỳ và biên bản nghiệm thu dự án.',
+        cols: [
+          { n: 'id_moc', t: 'INT', k: 'PK' },
+          { n: 'id_du_an', t: 'INT', k: 'FK' },
+          { n: 'ten_moc', t: 'NVARCHAR(180)' },
+          { n: 'han_hoan_thanh', t: 'DATE' },
+          { n: 'ngay_hoan_thanh', t: 'DATE?' },
+          { n: 'trang_thai', t: 'VARCHAR(25)' },
+          { n: 'file_bao_cao', t: 'VARCHAR(255)' },
+          { n: 'ghi_chu', t: 'NVARCHAR(200)' }
+        ]
+      },
+
+      // ==================== MT3 • N3 & N6 ====================
+      {
+        id: 'CHUONG_TRINH', module: 'N6', x: 840, y: 746,
+        desc: 'Danh mục đợt tuyển trao đổi (N3) và chương trình chuyển tiếp, ngắn hạn, thực tập, song bằng (N6).',
+        cols: [
+          { n: 'id_chuong_trinh', t: 'INT', k: 'PK' },
+          { n: 'ma_chuong_trinh', t: 'VARCHAR(30)', k: 'UQ' },
+          { n: 'ten_chuong_trinh', t: 'NVARCHAR(200)' },
+          { n: 'loai_chuong_trinh', t: 'VARCHAR(30)' },
+          { n: 'id_doi_tac', t: 'INT?', k: 'FK' },
+          { n: 'id_thoa_thuan', t: 'INT?', k: 'FK' },
+          { n: 'id_hoc_ky', t: 'INT', k: 'FK' },
+          { n: 'tieu_chi_tuyen', t: 'TEXT' },
+          { n: 'han_nop_ho_so', t: 'DATE' },
+          { n: 'trang_thai', t: 'VARCHAR(25)' }
+        ]
+      },
+      {
+        id: 'HO_SO_TRAO_DOI_DI', module: 'N3', x: 1170, y: 746,
+        desc: 'Hồ sơ SV FTU đi trao đổi (N3): GPA, ngoại ngữ, xác minh P. QLĐT, thu phí P. KH-TC, LOA, QĐ cử đi.',
+        cols: [
+          { n: 'id_ho_so', t: 'INT', k: 'PK' },
+          { n: 'id_sinh_vien', t: 'INT', k: 'FK' },
+          { n: 'id_chuong_trinh', t: 'INT', k: 'FK' },
+          { n: 'id_doi_tac_duoc_chon', t: 'INT?', k: 'FK' },
+          { n: 'gpa_nop', t: 'DECIMAL(3,2)' },
+          { n: 'diem_ngoai_ngu', t: 'VARCHAR(40)' },
+          { n: 'xac_minh_qldt', t: 'VARCHAR(25)' },
+          { n: 'so_bien_lai_phi', t: 'VARCHAR(40)' },
+          { n: 'ngay_nhan_loa', t: 'DATE?' },
+          { n: 'file_loa', t: 'VARCHAR(255)' },
+          { n: 'thu_tien_cu', t: 'VARCHAR(255)' },
+          { n: 'id_quyet_dinh', t: 'INT?', k: 'FK' },
+          { n: 'id_chuyen_vien', t: 'INT', k: 'FK' },
+          { n: 'trang_thai', t: 'VARCHAR(30)' }
+        ]
+      },
+      {
+        id: 'HO_SO_CHUONG_TRINH', module: 'N6', x: 1500, y: 746,
+        desc: 'Hồ sơ ứng tuyển N6 (chuyển tiếp, ngắn hạn, thực tập, song bằng): CV, bảng điểm, thư giới thiệu, phỏng vấn đối tác.',
+        cols: [
+          { n: 'id_ung_tuyen', t: 'INT', k: 'PK' },
+          { n: 'id_sinh_vien', t: 'INT', k: 'FK' },
+          { n: 'id_chuong_trinh', t: 'INT', k: 'FK' },
+          { n: 'file_cv', t: 'VARCHAR(255)' },
+          { n: 'file_bang_diem', t: 'VARCHAR(255)' },
+          { n: 'chung_chi_nn', t: 'VARCHAR(80)' },
+          { n: 'file_thu_gioi_thieu', t: 'VARCHAR(255)' },
+          { n: 'ket_qua_sang_loc', t: 'VARCHAR(25)' },
+          { n: 'ket_qua_phong_van', t: 'VARCHAR(25)' },
+          { n: 'id_quyet_dinh', t: 'INT?', k: 'FK' },
+          { n: 'trang_thai', t: 'VARCHAR(25)' }
+        ]
+      },
+      {
+        id: 'NGUYEN_VONG_TRAO_DOI', module: 'N3', x: 840, y: 1096,
+        desc: 'Thứ tự nguyện vọng đối tác đăng ký trong hồ sơ trao đổi đi (N3).',
+        cols: [
+          { n: 'id_nguyen_vong', t: 'INT', k: 'PK' },
+          { n: 'id_ho_so', t: 'INT', k: 'FK' },
+          { n: 'thu_tu', t: 'INT' },
+          { n: 'id_doi_tac', t: 'INT', k: 'FK' },
+          { n: 'id_chi_tieu', t: 'INT?', k: 'FK' },
+          { n: 'nganh_dang_ky', t: 'NVARCHAR(120)' },
+          { n: 'ket_qua', t: 'VARCHAR(25)' }
+        ]
+      },
+      {
+        id: 'YEU_CAU_BIEN_DONG', module: 'N3', x: 1170, y: 1180,
+        desc: 'Đơn gia hạn hoặc hủy trao đổi (N3), kèm quyết định cập nhật do BGH ký.',
+        cols: [
+          { n: 'id_yeu_cau', t: 'INT', k: 'PK' },
+          { n: 'id_ho_so', t: 'INT', k: 'FK' },
+          { n: 'loai_bien_dong', t: 'VARCHAR(20)' },
+          { n: 'ly_do', t: 'NVARCHAR(255)' },
+          { n: 'ngay_de_xuat', t: 'DATE' },
+          { n: 'den_ngay_moi', t: 'DATE?' },
+          { n: 'trang_thai_duyet', t: 'VARCHAR(25)' },
+          { n: 'id_quyet_dinh', t: 'INT?', k: 'FK' }
+        ]
+      },
+      {
+        id: 'BIEU_MAU_HO_SO', module: 'N3', x: 1500, y: 1110,
+        desc: 'Quản lý các biểu mẫu phát sinh Mẫu 01, 02, 04, 05, 06, 09 (N3) và Mẫu 03, 07, 08, 09 (N4).',
+        cols: [
+          { n: 'id_bieu_mau', t: 'INT', k: 'PK' },
+          { n: 'id_ho_so', t: 'INT', k: 'FK' },
+          { n: 'ma_bieu_mau', t: 'VARCHAR(15)' },
+          { n: 'ten_bieu_mau', t: 'NVARCHAR(150)' },
+          { n: 'ngay_nop', t: 'DATE' },
+          { n: 'file_dinh_kem', t: 'VARCHAR(255)' },
+          { n: 'id_nguoi_xac_nhan', t: 'INT?', k: 'FK' },
+          { n: 'trang_thai', t: 'VARCHAR(25)' }
+        ]
+      },
+
+      // ==================== MT3 • N4 ====================
+      {
+        id: 'HOC_PHAN_DOI_TAC', module: 'N4', x: 840, y: 1582,
+        desc: 'Danh mục học phần do trường đối tác giảng dạy (tham chiếu khi lập Learning Agreement & chuyển điểm).',
+        cols: [
+          { n: 'id_hp_dt', t: 'INT', k: 'PK' },
+          { n: 'id_doi_tac', t: 'INT', k: 'FK' },
+          { n: 'ma_hp_dt', t: 'VARCHAR(30)' },
+          { n: 'ten_hp_dt', t: 'NVARCHAR(180)' },
+          { n: 'so_tin_chi', t: 'DECIMAL(4,1)' },
+          { n: 'mo_ta_de_cuong', t: 'VARCHAR(255)' }
+        ]
+      },
+      {
+        id: 'DANH_MUC_TUONG_DUONG', module: 'N4', x: 1170, y: 1582,
+        desc: 'Danh mục học phần tương đương giữa FTU và đối tác do P. QLĐT & Khoa thẩm định.',
+        cols: [
+          { n: 'id_tuong_duong', t: 'INT', k: 'PK' },
+          { n: 'id_hp_ftu', t: 'INT', k: 'FK' },
+          { n: 'id_hp_dt', t: 'INT', k: 'FK' },
+          { n: 'ty_le_quy_doi', t: 'DECIMAL(4,2)' },
+          { n: 'id_don_vi_duyet', t: 'INT', k: 'FK' },
+          { n: 'ngay_hieu_luc', t: 'DATE' },
+          { n: 'trang_thai', t: 'VARCHAR(20)' }
+        ]
+      },
+      {
+        id: 'HO_SO_CONG_NHAN_TIN_CHI', module: 'N4', x: 1500, y: 1582,
+        desc: 'Hồ sơ tiếp nhận sau trao đổi & xác nhận bảng điểm đối tác liên thông P. QLĐT (Edusoft).',
+        cols: [
+          { n: 'id_ho_so_cn', t: 'INT', k: 'PK' },
+          { n: 'id_ho_so', t: 'INT', k: 'FK' },
+          { n: 'ngay_tiep_nhan', t: 'DATE' },
+          { n: 'minh_chung_quay_ve', t: 'VARCHAR(255)' },
+          { n: 'file_bang_diem_dt', t: 'VARCHAR(255)' },
+          { n: 'file_learning_agreement', t: 'VARCHAR(255)' },
+          { n: 'ngay_gui_qldt', t: 'DATE?' },
+          { n: 'id_quyet_dinh', t: 'INT?', k: 'FK' },
+          { n: 'trang_thai_edusoft', t: 'VARCHAR(30)' }
+        ]
+      },
+      {
+        id: 'CHI_TIET_CHUYEN_DIEM', module: 'N4', x: 1170, y: 1860,
+        desc: 'Chi tiết từng môn quy đổi tín chỉ; hỗ trợ xin ý kiến Khoa cho môn chưa có trong danh mục tương đương.',
+        cols: [
+          { n: 'id_chi_tiet', t: 'INT', k: 'PK' },
+          { n: 'id_ho_so_cn', t: 'INT', k: 'FK' },
+          { n: 'id_hp_dt', t: 'INT', k: 'FK' },
+          { n: 'id_hp_ftu', t: 'INT?', k: 'FK' },
+          { n: 'id_tuong_duong', t: 'INT?', k: 'FK' },
+          { n: 'diem_doi_tac', t: 'VARCHAR(15)' },
+          { n: 'diem_quy_doi', t: 'VARCHAR(15)' },
+          { n: 'so_tin_chi_cn', t: 'INT' },
+          { n: 'id_don_vi_cho_y_kien', t: 'INT?', k: 'FK' },
+          { n: 'y_kien_khoa', t: 'NVARCHAR(255)' },
+          { n: 'trang_thai_nhap', t: 'VARCHAR(25)' }
+        ]
+      },
+
+      // ==================== MT3 • N5 (INBOUND) ====================
+      {
+        id: 'SINH_VIEN_QUOC_TE', module: 'N5', x: 60, y: 1582,
+        desc: 'Thông tin sinh viên quốc tế đến FTU: hộ chiếu, visa, mã SV được cấp, lưu trú (P. CTCT&SV).',
+        cols: [
+          { n: 'id_svqt', t: 'INT', k: 'PK' },
+          { n: 'ma_sv_ftu', t: 'VARCHAR(25)?', k: 'UQ' },
+          { n: 'ho_ten', t: 'NVARCHAR(120)' },
+          { n: 'quoc_tich', t: 'NVARCHAR(60)' },
+          { n: 'email', t: 'VARCHAR(120)' },
+          { n: 'so_ho_chieu', t: 'VARCHAR(30)' },
+          { n: 'han_ho_chieu', t: 'DATE' },
+          { n: 'so_visa', t: 'VARCHAR(30)' },
+          { n: 'han_visa', t: 'DATE?' },
+          { n: 'thong_tin_luu_tru', t: 'NVARCHAR(200)' },
+          { n: 'id_doi_tac_goc', t: 'INT', k: 'FK' }
+        ]
+      },
+      {
+        id: 'HO_SO_INBOUND', module: 'N5', x: 390, y: 1582,
+        desc: 'Hồ sơ tiếp nhận SV nước ngoài (thư tiến cử đối tác, bảng điểm gốc, phát hành LOA).',
+        cols: [
+          { n: 'id_inbound', t: 'INT', k: 'PK' },
+          { n: 'id_svqt', t: 'INT', k: 'FK' },
+          { n: 'id_hoc_ky', t: 'INT', k: 'FK' },
+          { n: 'id_thoa_thuan', t: 'INT?', k: 'FK' },
+          { n: 'file_thu_tien_cu', t: 'VARCHAR(255)' },
+          { n: 'file_bang_diem_goc', t: 'VARCHAR(255)' },
+          { n: 'file_loa', t: 'VARCHAR(255)' },
+          { n: 'ngay_cap_loa', t: 'DATE?' },
+          { n: 'trang_thai', t: 'VARCHAR(25)' }
+        ]
+      },
+      {
+        id: 'DANG_KY_HOC_PHAN_INBOUND', module: 'N5', x: 390, y: 1898,
+        desc: 'Xếp lớp (P. QLĐT), nhập điểm học phần (Khoa/GV) và xuất bảng điểm chính thức cho SV quốc tế.',
+        cols: [
+          { n: 'id_dk_inbound', t: 'INT', k: 'PK' },
+          { n: 'id_inbound', t: 'INT', k: 'FK' },
+          { n: 'id_hp_ftu', t: 'INT', k: 'FK' },
+          { n: 'ma_lop_hp', t: 'VARCHAR(30)' },
+          { n: 'id_giang_vien', t: 'INT?', k: 'FK' },
+          { n: 'diem_hoc_phan', t: 'DECIMAL(4,2)?' },
+          { n: 'diem_chu', t: 'VARCHAR(5)?' },
+          { n: 'trang_thai_diem', t: 'VARCHAR(25)' }
+        ]
+      },
+
+      // ==================== MT4 • N7 ====================
+      {
+        id: 'DOAN_CONG_TAC', module: 'N7', x: 1980, y: 74,
+        desc: 'Quản lý đoàn ra – đoàn vào (gồm đoàn giảng viên/cán bộ trao đổi), lịch BGH, rà soát an ninh đối ngoại.',
+        cols: [
+          { n: 'id_doan', t: 'INT', k: 'PK' },
+          { n: 'ma_doan', t: 'VARCHAR(30)', k: 'UQ' },
+          { n: 'loai_doan', t: 'VARCHAR(20)' },
+          { n: 'ten_doan', t: 'NVARCHAR(200)' },
+          { n: 'muc_dich', t: 'NVARCHAR(255)' },
+          { n: 'id_doi_tac', t: 'INT?', k: 'FK' },
+          { n: 'id_don_vi_chu_tri', t: 'INT', k: 'FK' },
+          { n: 'id_dau_moi', t: 'INT', k: 'FK' },
+          { n: 'ngay_bat_dau', t: 'DATE' },
+          { n: 'ngay_ket_thuc', t: 'DATE' },
+          { n: 'so_cong_van_moi', t: 'VARCHAR(50)' },
+          { n: 'trang_thai_an_ninh', t: 'VARCHAR(30)' },
+          { n: 'id_quyet_dinh', t: 'INT?', k: 'FK' },
+          { n: 'file_bao_cao_kq', t: 'VARCHAR(255)' }
+        ]
+      },
+      {
+        id: 'THANH_VIEN_DOAN', module: 'N7', x: 2310, y: 74,
+        desc: 'Danh sách thành viên đoàn (nhân sự/GV FTU hoặc khách quốc tế), thông tin hộ chiếu.',
+        cols: [
+          { n: 'id_thanh_vien', t: 'INT', k: 'PK' },
+          { n: 'id_doan', t: 'INT', k: 'FK' },
+          { n: 'id_nhan_su', t: 'INT?', k: 'FK' },
+          { n: 'ho_ten', t: 'NVARCHAR(120)' },
+          { n: 'to_chuc', t: 'NVARCHAR(150)' },
+          { n: 'chuc_danh', t: 'NVARCHAR(80)' },
+          { n: 'vai_tro_doan', t: 'VARCHAR(40)' },
+          { n: 'quoc_tich', t: 'NVARCHAR(60)' },
+          { n: 'so_ho_chieu', t: 'VARCHAR(30)' },
+          { n: 'han_ho_chieu', t: 'DATE?' }
+        ]
+      },
+
+      // ==================== MT4 • N8 ====================
+      {
+        id: 'HOI_THAO_QUOC_TE', module: 'N8', x: 1980, y: 746,
+        desc: 'Tổ chức hội nghị/hội thảo quốc tế, báo cáo kế hoạch gửi đơn vị chủ quản (cấp nguồn cho N9).',
+        cols: [
+          { n: 'id_hoi_thao', t: 'INT', k: 'PK' },
+          { n: 'ma_hoi_thao', t: 'VARCHAR(30)', k: 'UQ' },
+          { n: 'ten_hoi_thao', t: 'NVARCHAR(220)' },
+          { n: 'chu_de', t: 'NVARCHAR(200)' },
+          { n: 'noi_dung_tom_tat', t: 'TEXT' },
+          { n: 'ngay_bat_dau', t: 'DATETIME' },
+          { n: 'ngay_ket_thuc', t: 'DATETIME' },
+          { n: 'dia_diem', t: 'NVARCHAR(150)' },
+          { n: 'nhu_cau_bpd', t: 'NVARCHAR(150)' },
+          { n: 'id_don_vi_chu_tri', t: 'INT', k: 'FK' },
+          { n: 'id_quyet_dinh', t: 'INT?', k: 'FK' },
+          { n: 'trang_thai', t: 'VARCHAR(25)' }
+        ]
+      },
+      {
+        id: 'KHACH_MOI_HOI_THAO', module: 'N8', x: 2310, y: 746,
+        desc: 'Danh sách khách mời, diễn giả, đại biểu tham dự hội thảo quốc tế.',
+        cols: [
+          { n: 'id_khach_moi', t: 'INT', k: 'PK' },
+          { n: 'id_hoi_thao', t: 'INT', k: 'FK' },
+          { n: 'ho_ten', t: 'NVARCHAR(120)' },
+          { n: 'to_chuc', t: 'NVARCHAR(150)' },
+          { n: 'id_doi_tac', t: 'INT?', k: 'FK' },
+          { n: 'quoc_tich', t: 'NVARCHAR(60)' },
+          { n: 'email', t: 'VARCHAR(120)' },
+          { n: 'vai_tro', t: 'VARCHAR(40)' },
+          { n: 'xac_nhan_tham_du', t: 'VARCHAR(20)' }
+        ]
+      },
+      {
+        id: 'BIEN_PHIEN_DICH_VIEN', module: 'N8', x: 1980, y: 1138,
+        desc: 'Danh sách biên/phiên dịch viên (nội bộ FTU hoặc cộng tác viên bên ngoài).',
+        cols: [
+          { n: 'id_bpdv', t: 'INT', k: 'PK' },
+          { n: 'ho_ten', t: 'NVARCHAR(120)' },
+          { n: 'id_nhan_su', t: 'INT?', k: 'FK' },
+          { n: 'cap_ngon_ngu', t: 'VARCHAR(60)' },
+          { n: 'chuyen_mon', t: 'VARCHAR(40)' },
+          { n: 'so_dien_thoai', t: 'VARCHAR(20)' },
+          { n: 'email', t: 'VARCHAR(120)' },
+          { n: 'trang_thai', t: 'VARCHAR(20)' }
+        ]
+      },
+      {
+        id: 'PHAN_CONG_BIEN_PHIEN_DICH', module: 'N8', x: 2310, y: 1110,
+        desc: 'Điều phối biên/phiên dịch viên cho hội thảo quốc tế (hoặc đoàn công tác N7).',
+        cols: [
+          { n: 'id_phan_cong', t: 'INT', k: 'PK' },
+          { n: 'id_bpdv', t: 'INT', k: 'FK' },
+          { n: 'id_hoi_thao', t: 'INT?', k: 'FK' },
+          { n: 'id_doan', t: 'INT?', k: 'FK' },
+          { n: 'loai_cong_viec', t: 'VARCHAR(30)' },
+          { n: 'ngay_phan_cong', t: 'DATE' },
+          { n: 'thoi_luong', t: 'VARCHAR(40)' },
+          { n: 'trang_thai', t: 'VARCHAR(25)' }
+        ]
+      },
+
+      // ==================== MT4 • N9 (MỞ RỘNG) ====================
+      {
+        id: 'vw_ia_foreign_affairs_stats', module: 'N9', isView: true, x: 1980, y: 1582,
+        desc: 'SQL VIEW tổng hợp chỉ tiêu & số liệu đối ngoại theo kỳ từ toàn bộ các nghiệp vụ lõi N1–N8.',
+        cols: [
+          { n: 'ky_bao_cao', t: 'VARCHAR(20)' },
+          { n: 'so_doi_tac_active', t: 'INT' },
+          { n: 'so_mou_moa_hieu_luc', t: 'INT' },
+          { n: 'so_du_an_dang_chay', t: 'INT' },
+          { n: 'tong_ngan_sach_du_an', t: 'DECIMAL(18,2)' },
+          { n: 'so_sv_outbound', t: 'INT' },
+          { n: 'so_sv_inbound', t: 'INT' },
+          { n: 'so_doan_ra_vao', t: 'INT' },
+          { n: 'so_hoi_thao_quoc_te', t: 'INT' }
+        ]
+      },
+      {
+        id: 'BAO_CAO_DOI_NGOAI', module: 'N9', x: 2310, y: 1582,
+        desc: 'Báo cáo kế hoạch hội thảo (từ N8) và báo cáo thống kê đối ngoại gửi đơn vị chủ quản.',
+        cols: [
+          { n: 'id_bao_cao', t: 'INT', k: 'PK' },
+          { n: 'ma_bao_cao', t: 'VARCHAR(30)', k: 'UQ' },
+          { n: 'tieu_de', t: 'NVARCHAR(200)' },
+          { n: 'loai_bao_cao', t: 'VARCHAR(35)' },
+          { n: 'ky_bao_cao', t: 'VARCHAR(20)' },
+          { n: 'id_hoc_ky', t: 'INT?', k: 'FK' },
+          { n: 'id_hoi_thao', t: 'INT?', k: 'FK' },
+          { n: 'don_vi_nhan', t: 'NVARCHAR(150)' },
+          { n: 'id_nguoi_lap', t: 'INT', k: 'FK' },
+          { n: 'id_nguoi_ra_soat', t: 'INT?', k: 'FK' },
+          { n: 'file_bao_cao', t: 'VARCHAR(255)' },
+          { n: 'trang_thai', t: 'VARCHAR(25)' }
+        ]
+      },
+      {
+        id: 'NHAT_KY_PHAT_HANH_BAO_CAO', module: 'N9', x: 2310, y: 1940,
+        desc: 'Nhật ký phát hành, phiên bản và trạng thái gửi báo cáo đối ngoại.',
+        cols: [
+          { n: 'id_nhat_ky', t: 'INT', k: 'PK' },
+          { n: 'id_bao_cao', t: 'INT', k: 'FK' },
+          { n: 'phien_ban', t: 'VARCHAR(15)' },
+          { n: 'ngay_phat_hanh', t: 'DATETIME' },
+          { n: 'kenh_gui', t: 'VARCHAR(40)' },
+          { n: 'noi_nhan', t: 'NVARCHAR(150)' },
+          { n: 'id_nguoi_gui', t: 'INT', k: 'FK' },
+          { n: 'trang_thai_gui', t: 'VARCHAR(25)' }
+        ]
+      }
+    ];
+
+    // Relationships: from (parent/one) -> to (child/many)
+    // cardFrom / cardTo: '1', '01', '1N', '0N'
+    // master: true means secondary/cross-module link (soft dashed by default)
+    const RELATIONSHIPS = [
+      // CORE
+      { from: 'DON_VI', to: 'DON_VI', cardFrom: '01', cardTo: '0N', label: 'cấp cha', master: false },
+      { from: 'DON_VI', to: 'NHAN_SU', cardFrom: '1', cardTo: '0N', label: 'thuộc đơn vị', master: false },
+      { from: 'DON_VI', to: 'SINH_VIEN', cardFrom: '1', cardTo: '0N', label: 'thuộc khoa', master: false },
+      { from: 'DON_VI', to: 'HOC_PHAN_FTU', cardFrom: '1', cardTo: '0N', label: 'phụ trách', master: false },
+
+      // N1
+      { from: 'THOA_THUAN', to: 'THOA_THUAN', cardFrom: '01', cardTo: '0N', label: 'phụ lục của', master: false },
+      { from: 'DOI_TAC', to: 'THOA_THUAN_DOI_TAC', cardFrom: '1', cardTo: '0N', label: 'tham gia ký', master: false },
+      { from: 'THOA_THUAN', to: 'THOA_THUAN_DOI_TAC', cardFrom: '1', cardTo: '1N', label: 'gồm đối tác', master: false },
+      { from: 'THOA_THUAN', to: 'CHI_TIEU_THOA_THUAN', cardFrom: '1', cardTo: '0N', label: 'quy định chỉ tiêu', master: false },
+      { from: 'HOC_KY', to: 'CHI_TIEU_THOA_THUAN', cardFrom: '1', cardTo: '0N', label: 'áp dụng kỳ', master: true },
+      { from: 'DON_VI', to: 'THOA_THUAN', cardFrom: '1', cardTo: '0N', label: 'đơn vị phụ trách', master: true },
+      { from: 'NHAN_SU', to: 'THOA_THUAN', cardFrom: '1', cardTo: '0N', label: 'chuyên viên KV', master: true },
+      { from: 'QUYET_DINH', to: 'THOA_THUAN', cardFrom: '01', cardTo: '0N', label: 'ký duyệt', master: true },
+
+      // N2
+      { from: 'DOI_TAC', to: 'NHA_TAI_TRO', cardFrom: '01', cardTo: '01', label: 'đồng thời là', master: true },
+      { from: 'NHA_TAI_TRO', to: 'DU_AN', cardFrom: '01', cardTo: '0N', label: 'tài trợ', master: false },
+      { from: 'DU_AN', to: 'DU_AN_DOI_TAC', cardFrom: '1', cardTo: '0N', label: 'đa đối tác', master: false },
+      { from: 'DOI_TAC', to: 'DU_AN_DOI_TAC', cardFrom: '1', cardTo: '0N', label: 'phối hợp', master: true },
+      { from: 'DU_AN', to: 'MOC_TIEN_DO_DU_AN', cardFrom: '1', cardTo: '0N', label: 'có mốc tiến độ', master: false },
+      { from: 'DON_VI', to: 'DU_AN', cardFrom: '1', cardTo: '0N', label: 'đơn vị chủ trì', master: true },
+      { from: 'NHAN_SU', to: 'DU_AN', cardFrom: '1', cardTo: '0N', label: 'phụ trách', master: true },
+      { from: 'QUYET_DINH', to: 'DU_AN', cardFrom: '01', cardTo: '0N', label: 'phê duyệt DA', master: true },
+
+      // N3 & N6
+      { from: 'DOI_TAC', to: 'CHUONG_TRINH', cardFrom: '01', cardTo: '0N', label: 'tiếp nhận CT', master: true },
+      { from: 'THOA_THUAN', to: 'CHUONG_TRINH', cardFrom: '01', cardTo: '0N', label: 'căn cứ MOU', master: true },
+      { from: 'HOC_KY', to: 'CHUONG_TRINH', cardFrom: '1', cardTo: '0N', label: 'mở trong kỳ', master: true },
+      { from: 'CHUONG_TRINH', to: 'HO_SO_TRAO_DOI_DI', cardFrom: '1', cardTo: '0N', label: 'nhận hồ sơ N3', master: false },
+      { from: 'SINH_VIEN', to: 'HO_SO_TRAO_DOI_DI', cardFrom: '1', cardTo: '0N', label: 'nộp đơn đi', master: true },
+      { from: 'DOI_TAC', to: 'HO_SO_TRAO_DOI_DI', cardFrom: '01', cardTo: '0N', label: 'trúng tuyển tại', master: true },
+      { from: 'QUYET_DINH', to: 'HO_SO_TRAO_DOI_DI', cardFrom: '01', cardTo: '0N', label: 'QĐ cử đi', master: true },
+      { from: 'NHAN_SU', to: 'HO_SO_TRAO_DOI_DI', cardFrom: '1', cardTo: '0N', label: 'sàng lọc', master: true },
+      { from: 'HO_SO_TRAO_DOI_DI', to: 'NGUYEN_VONG_TRAO_DOI', cardFrom: '1', cardTo: '1N', label: 'đăng ký NV', master: false },
+      { from: 'DOI_TAC', to: 'NGUYEN_VONG_TRAO_DOI', cardFrom: '1', cardTo: '0N', label: 'chọn đối tác', master: true },
+      { from: 'CHI_TIEU_THOA_THUAN', to: 'NGUYEN_VONG_TRAO_DOI', cardFrom: '01', cardTo: '0N', label: 'trừ chỉ tiêu', master: true },
+      { from: 'HO_SO_TRAO_DOI_DI', to: 'YEU_CAU_BIEN_DONG', cardFrom: '1', cardTo: '0N', label: 'gia hạn/hủy', master: false },
+      { from: 'QUYET_DINH', to: 'YEU_CAU_BIEN_DONG', cardFrom: '01', cardTo: '0N', label: 'QĐ điều chỉnh', master: true },
+      { from: 'HO_SO_TRAO_DOI_DI', to: 'BIEU_MAU_HO_SO', cardFrom: '1', cardTo: '0N', label: 'kèm Mẫu 01–09', master: false },
+      { from: 'NHAN_SU', to: 'BIEU_MAU_HO_SO', cardFrom: '01', cardTo: '0N', label: 'xác nhận mẫu', master: true },
+      { from: 'CHUONG_TRINH', to: 'HO_SO_CHUONG_TRINH', cardFrom: '1', cardTo: '0N', label: 'nhận hồ sơ N6', master: false },
+      { from: 'SINH_VIEN', to: 'HO_SO_CHUONG_TRINH', cardFrom: '1', cardTo: '0N', label: 'ứng tuyển N6', master: true },
+      { from: 'QUYET_DINH', to: 'HO_SO_CHUONG_TRINH', cardFrom: '01', cardTo: '0N', label: 'QĐ cử tham gia', master: true },
+
+      // N4
+      { from: 'DOI_TAC', to: 'HOC_PHAN_DOI_TAC', cardFrom: '1', cardTo: '0N', label: 'giảng dạy HP', master: true },
+      { from: 'HOC_PHAN_FTU', to: 'DANH_MUC_TUONG_DUONG', cardFrom: '1', cardTo: '0N', label: 'HP FTU', master: true },
+      { from: 'HOC_PHAN_DOI_TAC', to: 'DANH_MUC_TUONG_DUONG', cardFrom: '1', cardTo: '0N', label: 'HP đối tác', master: false },
+      { from: 'DON_VI', to: 'DANH_MUC_TUONG_DUONG', cardFrom: '1', cardTo: '0N', label: 'Khoa duyệt', master: true },
+      { from: 'HO_SO_TRAO_DOI_DI', to: 'HO_SO_CONG_NHAN_TIN_CHI', cardFrom: '1', cardTo: '01', label: 'tiếp nhận sau TĐ', master: true },
+      { from: 'QUYET_DINH', to: 'HO_SO_CONG_NHAN_TIN_CHI', cardFrom: '01', cardTo: '0N', label: 'QĐ tiếp nhận', master: true },
+      { from: 'HO_SO_CONG_NHAN_TIN_CHI', to: 'CHI_TIET_CHUYEN_DIEM', cardFrom: '1', cardTo: '1N', label: 'gồm môn quy đổi', master: false },
+      { from: 'HOC_PHAN_DOI_TAC', to: 'CHI_TIET_CHUYEN_DIEM', cardFrom: '1', cardTo: '0N', label: 'từ HP đối tác', master: false },
+      { from: 'HOC_PHAN_FTU', to: 'CHI_TIET_CHUYEN_DIEM', cardFrom: '01', cardTo: '0N', label: 'đổi sang HP FTU', master: true },
+      { from: 'DANH_MUC_TUONG_DUONG', to: 'CHI_TIET_CHUYEN_DIEM', cardFrom: '01', cardTo: '0N', label: 'áp quy tắc', master: false },
+      { from: 'DON_VI', to: 'CHI_TIET_CHUYEN_DIEM', cardFrom: '01', cardTo: '0N', label: 'Khoa góp ý', master: true },
+
+      // N5
+      { from: 'DOI_TAC', to: 'SINH_VIEN_QUOC_TE', cardFrom: '1', cardTo: '0N', label: 'cử SV đến', master: true },
+      { from: 'SINH_VIEN_QUOC_TE', to: 'HO_SO_INBOUND', cardFrom: '1', cardTo: '0N', label: 'lập hồ sơ', master: false },
+      { from: 'HOC_KY', to: 'HO_SO_INBOUND', cardFrom: '1', cardTo: '0N', label: 'kỳ nhập học', master: true },
+      { from: 'THOA_THUAN', to: 'HO_SO_INBOUND', cardFrom: '01', cardTo: '0N', label: 'theo MOU', master: true },
+      { from: 'HO_SO_INBOUND', to: 'DANG_KY_HOC_PHAN_INBOUND', cardFrom: '1', cardTo: '0N', label: 'đăng ký lớp', master: false },
+      { from: 'HOC_PHAN_FTU', to: 'DANG_KY_HOC_PHAN_INBOUND', cardFrom: '1', cardTo: '0N', label: 'mở cho SVQT', master: true },
+      { from: 'NHAN_SU', to: 'DANG_KY_HOC_PHAN_INBOUND', cardFrom: '01', cardTo: '0N', label: 'GV nhập điểm', master: true },
+
+      // N7
+      { from: 'DOI_TAC', to: 'DOAN_CONG_TAC', cardFrom: '01', cardTo: '0N', label: 'tiếp/cử đoàn', master: true },
+      { from: 'DON_VI', to: 'DOAN_CONG_TAC', cardFrom: '1', cardTo: '0N', label: 'chủ trì đoàn', master: true },
+      { from: 'NHAN_SU', to: 'DOAN_CONG_TAC', cardFrom: '1', cardTo: '0N', label: 'đầu mối', master: true },
+      { from: 'QUYET_DINH', to: 'DOAN_CONG_TAC', cardFrom: '01', cardTo: '0N', label: 'QĐ đoàn', master: true },
+      { from: 'DOAN_CONG_TAC', to: 'THANH_VIEN_DOAN', cardFrom: '1', cardTo: '1N', label: 'gồm thành viên', master: false },
+      { from: 'NHAN_SU', to: 'THANH_VIEN_DOAN', cardFrom: '01', cardTo: '0N', label: 'cán bộ/GV đi', master: true },
+
+      // N8
+      { from: 'DON_VI', to: 'HOI_THAO_QUOC_TE', cardFrom: '1', cardTo: '0N', label: 'chủ trì HT', master: true },
+      { from: 'QUYET_DINH', to: 'HOI_THAO_QUOC_TE', cardFrom: '01', cardTo: '0N', label: 'phê duyệt HT', master: true },
+      { from: 'HOI_THAO_QUOC_TE', to: 'KHACH_MOI_HOI_THAO', cardFrom: '1', cardTo: '0N', label: 'mời khách', master: false },
+      { from: 'DOI_TAC', to: 'KHACH_MOI_HOI_THAO', cardFrom: '01', cardTo: '0N', label: 'đại biểu từ', master: true },
+      { from: 'NHAN_SU', to: 'BIEN_PHIEN_DICH_VIEN', cardFrom: '01', cardTo: '01', label: 'nội bộ FTU', master: true },
+      { from: 'BIEN_PHIEN_DICH_VIEN', to: 'PHAN_CONG_BIEN_PHIEN_DICH', cardFrom: '1', cardTo: '0N', label: 'được phân công', master: false },
+      { from: 'HOI_THAO_QUOC_TE', to: 'PHAN_CONG_BIEN_PHIEN_DICH', cardFrom: '01', cardTo: '0N', label: 'phục vụ HT', master: false },
+      { from: 'DOAN_CONG_TAC', to: 'PHAN_CONG_BIEN_PHIEN_DICH', cardFrom: '01', cardTo: '0N', label: 'phục vụ đoàn', master: true },
+
+      // N9
+      { from: 'vw_ia_foreign_affairs_stats', to: 'BAO_CAO_DOI_NGOAI', cardFrom: '1', cardTo: '0N', label: 'cung cấp số liệu', master: false },
+      { from: 'HOI_THAO_QUOC_TE', to: 'BAO_CAO_DOI_NGOAI', cardFrom: '01', cardTo: '0N', label: 'báo cáo KH N8', master: true },
+      { from: 'HOC_KY', to: 'BAO_CAO_DOI_NGOAI', cardFrom: '01', cardTo: '0N', label: 'theo kỳ', master: true },
+      { from: 'NHAN_SU', to: 'BAO_CAO_DOI_NGOAI', cardFrom: '1', cardTo: '0N', label: 'người lập', master: true },
+      { from: 'BAO_CAO_DOI_NGOAI', to: 'NHAT_KY_PHAT_HANH_BAO_CAO', cardFrom: '1', cardTo: '0N', label: 'nhật ký gửi', master: false },
+      { from: 'NHAN_SU', to: 'NHAT_KY_PHAT_HANH_BAO_CAO', cardFrom: '1', cardTo: '0N', label: 'người gửi', master: true }
+    ];
+
+    const MODULE_COLORS = {
+      CORE: '#64748b',
+      N1: '#3b82f6',
+      N2: '#10b981',
+      N3: '#8b5cf6',
+      N4: '#a855f7',
+      N5: '#06b6d4',
+      N6: '#7c3aed',
+      N7: '#f59e0b',
+      N8: '#ef4444',
+      N9: '#ec4899'
+    };
+
+    // =========================================================================
+    // THEME & PERSISTENCE
+    // =========================================================================
+    const STORAGE_POS_KEY = 'ftu_htptqt_erd_positions_v1';
+    const STORAGE_THEME_KEY = 'ftu_htptqt_erd_theme_v1';
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btnTheme').textContent = theme === 'dark' ? '☀️' : '🌙';
+      try { localStorage.setItem(STORAGE_THEME_KEY, theme); } catch {}
+    }
+
+    (function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem(STORAGE_THEME_KEY); } catch {}
+      if (!saved) {
+        saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      applyTheme(saved);
+    })();
+
+    function loadTables() {
+      const cloned = DEFAULT_TABLES.map(t => ({ ...t, cols: t.cols.map(c => ({ ...c })) }));
+      try {
+        const raw = localStorage.getItem(STORAGE_POS_KEY);
+        if (raw) {
+          const map = JSON.parse(raw);
+          for (const t of cloned) {
+            if (map[t.id] && typeof map[t.id].x === 'number' && typeof map[t.id].y === 'number') {
+              t.x = map[t.id].x;
+              t.y = map[t.id].y;
+            }
+          }
+        }
+      } catch {}
+      return cloned;
+    }
+
+    function savePositions() {
+      try {
+        const map = {};
+        for (const t of tables) map[t.id] = { x: t.x, y: t.y };
+        localStorage.setItem(STORAGE_POS_KEY, JSON.stringify(map));
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const elToast = document.getElementById('toast');
+      elToast.textContent = msg;
+      elToast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => elToast.classList.remove('show'), 2200);
+    }
+
+    // =========================================================================
+    // STATE & DOM
+    // =========================================================================
+    let tables = loadTables();
+    let viewMode = 'physical';
+    let activeModule = 'ALL';
+    let showMasterLinks = true;
+    let searchQuery = '';
+    let selectedTableId = null;
+    let hoveredTableId = null;
+
+    let pan = { x: 20, y: 20 };
+    let zoom = 0.55;
+
+    const svgEl = document.getElementById('erdSvg');
+    const sceneEl = document.getElementById('scene');
+    const zonesLayer = document.getElementById('zonesLayer');
+    const relationsLayer = document.getElementById('relationsLayer');
+    const tablesLayer = document.getElementById('tablesLayer');
+    const relLabelsLayer = document.getElementById('relLabelsLayer');
+    const viewport = document.getElementById('viewport');
+    const relTooltip = document.getElementById('relTooltip');
+    const zoomReadout = document.getElementById('zoomReadout');
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, parent = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+      }
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function getTable(id) { return tables.find(t => t.id === id); }
+    function getBoxSize(t) {
+      return viewMode === 'conceptual'
+        ? { w: 230, h: 64 }
+        : { w: TABLE_W, h: HEADER_H + t.cols.length * ROW_H + PAD_B };
+    }
+
+    function isTableHighlighted(t) {
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const matchName = t.id.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q);
+        const matchCol = t.cols.some(c => c.n.toLowerCase().includes(q));
+        if (!matchName && !matchCol) return false;
+      }
+      if (activeModule !== 'ALL') {
+        if (activeModule === 'N3') return t.module === 'N3' || t.id === 'CHUONG_TRINH' || t.id === 'SINH_VIEN';
+        if (activeModule === 'N6') return t.module === 'N6' || t.id === 'SINH_VIEN';
+        return t.module === activeModule;
+      }
+      return true;
+    }
+
+    function getConnectedSet(tableId) {
+      const set = new Set([tableId]);
+      for (const r of RELATIONSHIPS) {
+        if (r.from === tableId) set.add(r.to);
+        if (r.to === tableId) set.add(r.from);
+      }
+      return set;
+    }
+
+    function pickAnchors(a, b) {
+      const sa = getBoxSize(a), sb = getBoxSize(b);
+      const acx = a.x + sa.w / 2, acy = a.y + sa.h / 2;
+      const bcx = b.x + sb.w / 2, bcy = b.y + sb.h / 2;
+      const dx = bcx - acx, dy = bcy - acy;
+      if (Math.abs(dx) * 0.85 > Math.abs(dy)) {
+        return dx > 0
+          ? { x1: a.x + sa.w, y1: acy, d1: 1, x2: b.x, y2: bcy, d2: -1, horiz: true }
+          : { x1: a.x, y1: acy, d1: -1, x2: b.x + sb.w, y2: bcy, d2: 1, horiz: true };
+      }
+      return dy > 0
+        ? { x1: acx, y1: a.y + sa.h, d1: 1, x2: bcx, y2: b.y, d2: -1, horiz: false }
+        : { x1: acx, y1: a.y, d1: -1, x2: bcx, y2: b.y + sb.h, d2: 1, horiz: false };
+    }
+
+    function drawCrowsFoot(parent, x, y, dir, horiz, card, color, opacity) {
+      const g = el('g', { stroke: color, 'stroke-width': 1.5, fill: 'none', opacity }, parent);
+      const ux = horiz ? dir : 0, uy = horiz ? 0 : dir;
+      const px = horiz ? 0 : 1, py = horiz ? 1 : 0;
+      const tick = (dist, half = 5) => {
+        const cx = x + ux * dist, cy = y + uy * dist;
+        el('line', { x1: cx - px * half, y1: cy - py * half, x2: cx + px * half, y2: cy + py * half }, g);
+      };
+      const circle = (dist, r = 3.5) => {
+        const cx = x + ux * dist, cy = y + uy * dist;
+        el('circle', { cx, cy, r, fill: 'var(--surface)', stroke: color, 'stroke-width': 1.4 }, g);
+      };
+      const fork = (baseDist = 11, half = 5.5) => {
+        const bx = x + ux * baseDist, by = y + uy * baseDist;
+        el('path', { d: `M ${x - px * half} ${y - py * half} L ${bx} ${by} L ${x + px * half} ${y + py * half}` }, g);
+      };
+      if (card === '1') { tick(7); tick(12); }
+      else if (card === '01') { tick(7); circle(15); }
+      else if (card === '1N') { fork(11); tick(14); }
+      else if (card === '0N') { fork(11); circle(17); }
+    }
+
+    // =========================================================================
+    // RENDER
+    // =========================================================================
+    function applyTransform() {
+      sceneEl.setAttribute('transform', `translate(${pan.x}, ${pan.y}) scale(${zoom})`);
+      zoomReadout.textContent = `${Math.round(zoom * 100)}%`;
+    }
+
+    function renderZones() {
+      zonesLayer.innerHTML = '';
+      for (const z of ZONES) {
+        const g = el('g', {}, zonesLayer);
+        el('rect', {
+          x: z.x, y: z.y, width: z.w, height: z.h, rx: 14,
+          fill: z.color, 'fill-opacity': 0.05,
+          stroke: z.color, 'stroke-opacity': 0.34,
+          'stroke-width': 1.5, 'stroke-dasharray': '7 5'
+        }, g);
+        el('text', {
+          x: z.x + 16, y: z.y + 24,
+          fill: z.color, 'font-size': 13, 'font-weight': 700
+        }, g).textContent = z.label;
+      }
+    }
+
+    function renderRelations() {
+      relationsLayer.innerHTML = '';
+      relLabelsLayer.innerHTML = '';
+      const focusId = hoveredTableId || selectedTableId;
+      const cMap = { '1': '1', '01': '0..1', '1N': '1..*', '0N': '0..*' };
+
+      for (const r of RELATIONSHIPS) {
+        const a = getTable(r.from), b = getTable(r.to);
+        if (!a || !b) continue;
+        const isSelf = r.from === r.to;
+        const isFocusEdge = focusId && (r.from === focusId || r.to === focusId);
+
+        if (r.master && !showMasterLinks && !isFocusEdge && activeModule === 'ALL') continue;
+        const modMatch = activeModule === 'ALL' || isTableHighlighted(a) || isTableHighlighted(b);
+        if (!modMatch && !isFocusEdge) continue;
+
+        let color = MODULE_COLORS[b.module] || '#64748b';
+        let strokeW = r.master ? 1.2 : 1.7;
+        let opacity = r.master ? 0.24 : 0.72;
+        let dashed = r.master ? '5 4' : '';
+
+        if (focusId) {
+          if (isFocusEdge) { opacity = 1; strokeW = 2.4; color = 'var(--primary)'; dashed = ''; }
+          else { opacity = 0.07; }
+        } else if (searchQuery) {
+          opacity = (isTableHighlighted(a) && isTableHighlighted(b)) ? 0.88 : 0.1;
+        } else if (activeModule !== 'ALL') {
+          const both = isTableHighlighted(a) && isTableHighlighted(b);
+          opacity = both ? 0.92 : 0.22;
+          strokeW = both ? 2.1 : 1.2;
+        }
+
+        let d = '', lx = 0, ly = 0;
+        if (isSelf) {
+          const sa = getBoxSize(a);
+          const x1 = a.x + sa.w, y1 = a.y + 42, x2 = a.x + sa.w - 36, y2 = a.y;
+          d = `M ${x1} ${y1} C ${x1 + 48} ${y1}, ${x1 + 48} ${y2 - 38}, ${x2} ${y2 - 22} L ${x2} ${y2}`;
+          lx = x1 + 38; ly = y1 - 24;
+          drawCrowsFoot(relationsLayer, x1, y1, 1, true, r.cardFrom, color, opacity);
+          drawCrowsFoot(relationsLayer, x2, y2, -1, false, r.cardTo, color, opacity);
+        } else {
+          const pt = pickAnchors(a, b);
+          if (pt.horiz) {
+            const dx = Math.max(40, Math.abs(pt.x2 - pt.x1) * 0.45);
+            d = `M ${pt.x1} ${pt.y1} C ${pt.x1 + pt.d1 * dx} ${pt.y1}, ${pt.x2 + pt.d2 * dx} ${pt.y2}, ${pt.x2} ${pt.y2}`;
+          } else {
+            const dy = Math.max(40, Math.abs(pt.y2 - pt.y1) * 0.45);
+            d = `M ${pt.x1} ${pt.y1} C ${pt.x1} ${pt.y1 + pt.d1 * dy}, ${pt.x2} ${pt.y2 + pt.d2 * dy}, ${pt.x2} ${pt.y2}`;
+          }
+          lx = (pt.x1 + pt.x2) / 2; ly = (pt.y1 + pt.y2) / 2;
+          drawCrowsFoot(relationsLayer, pt.x1, pt.y1, pt.d1, pt.horiz, r.cardFrom, color, opacity);
+          drawCrowsFoot(relationsLayer, pt.x2, pt.y2, pt.d2, pt.horiz, r.cardTo, color, opacity);
+        }
+
+        const path = el('path', {
+          d, fill: 'none', stroke: color, 'stroke-width': strokeW, opacity,
+          'stroke-dasharray': dashed || null, class: 'rel-path'
+        }, relationsLayer);
+
+        path.addEventListener('mouseenter', () => {
+          path.setAttribute('stroke-width', '3');
+          path.setAttribute('opacity', '1');
+          relTooltip.innerHTML = `<div class="t-head">${r.from} → ${r.to}</div><div class="t-sub">${r.label} (${cMap[r.cardFrom]} : ${cMap[r.cardTo]})</div>`;
+          relTooltip.classList.add('show');
+        });
+        path.addEventListener('mousemove', (e) => {
+          const rect = viewport.getBoundingClientRect();
+          relTooltip.style.left = `${e.clientX - rect.left + 12}px`;
+          relTooltip.style.top = `${e.clientY - rect.top + 12}px`;
+        });
+        path.addEventListener('mouseleave', () => {
+          path.setAttribute('stroke-width', String(strokeW));
+          path.setAttribute('opacity', String(opacity));
+          relTooltip.classList.remove('show');
+        });
+
+        if (isFocusEdge || (viewMode === 'conceptual' && !r.master && activeModule === 'ALL')) {
+          const textW = Math.max(48, r.label.length * 6.8 + 14);
+          el('rect', {
+            x: lx - textW / 2, y: ly - 10, width: textW, height: 19, rx: 4,
+            fill: 'var(--surface)', stroke: color, 'stroke-width': 1, opacity: isFocusEdge ? 1 : 0.9
+          }, relLabelsLayer);
+          el('text', {
+            x: lx, y: ly + 3.5, 'text-anchor': 'middle',
+            fill: 'var(--text)', 'font-size': 11, 'font-weight': isFocusEdge ? 600 : 500
+          }, relLabelsLayer).textContent = r.label;
+        }
+      }
+    }
+
+    function renderTables() {
+      tablesLayer.innerHTML = '';
+      const focusId = hoveredTableId || selectedTableId;
+      const focusConnected = focusId ? getConnectedSet(focusId) : null;
+
+      for (const t of tables) {
+        const size = getBoxSize(t);
+        const modColor = MODULE_COLORS[t.module] || '#64748b';
+        const isSelected = selectedTableId === t.id;
+        const isHovered = hoveredTableId === t.id;
+        const hi = isTableHighlighted(t);
+
+        let opacity = 1;
+        if (focusId) opacity = focusConnected.has(t.id) ? 1 : 0.24;
+        else if (searchQuery || activeModule !== 'ALL') opacity = hi ? 1 : 0.22;
+
+        const g = el('g', {
+          transform: `translate(${t.x}, ${t.y})`,
+          class: 'table-card',
+          opacity,
+          filter: (isSelected || isHovered) ? 'url(#cardShadow)' : null
+        }, tablesLayer);
+
+        el('rect', {
+          x: 0, y: 0, width: size.w, height: size.h, rx: 8,
+          fill: 'var(--surface)',
+          stroke: isSelected ? 'var(--primary)' : (isHovered ? modColor : 'var(--border)'),
+          'stroke-width': isSelected ? 2.5 : (isHovered ? 2 : 1.2),
+          'stroke-dasharray': t.isView ? '5 3' : null
+        }, g);
+
+        const hh = viewMode === 'conceptual' ? 32 : HEADER_H;
+        el('path', {
+          d: `M 8 0 H ${size.w - 8} Q ${size.w} 0 ${size.w} 8 V ${hh} H 0 V 8 Q 0 0 8 0 Z`,
+          fill: modColor, 'fill-opacity': t.isView ? 0.85 : 1
+        }, g);
+
+        const nameText = t.isView ? `«VIEW» ${t.id}` : t.id;
+        el('text', {
+          x: 11, y: viewMode === 'conceptual' ? 21 : 23,
+          fill: '#ffffff', 'font-size': 12.2, 'font-weight': 700,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace'
+        }, g).textContent = nameText.length > 27 ? nameText.slice(0, 26) + '…' : nameText;
+
+        if (viewMode === 'conceptual') {
+          el('text', {
+            x: 11, y: 51, fill: 'var(--text-muted)', 'font-size': 12
+          }, g).textContent = `${t.cols.length} cột • ${t.isView ? 'View tổng hợp' : `Module ${t.module}`}`;
+        } else {
+          if (!t.isView) {
+            el('text', {
+              x: size.w - 10, y: 23, 'text-anchor': 'end',
+              fill: '#ffffff', 'fill-opacity': 0.85, 'font-size': 10.5, 'font-weight': 600
+            }, g).textContent = t.module;
+          }
+
+          t.cols.forEach((c, idx) => {
+            const ry = HEADER_H + idx * ROW_H;
+            if (idx > 0) {
+              el('line', {
+                x1: 0, y1: ry, x2: size.w, y2: ry,
+                stroke: 'var(--border)', 'stroke-opacity': 0.45, 'stroke-width': 0.8
+              }, g);
+            }
+            if (searchQuery && c.n.toLowerCase().includes(searchQuery.toLowerCase())) {
+              el('rect', {
+                x: 1, y: ry + 0.5, width: size.w - 2, height: ROW_H - 1,
+                fill: 'var(--warning)', 'fill-opacity': 0.18
+              }, g);
+            }
+            let kColor = 'var(--text-muted)', kLabel = '';
+            if (c.k === 'PK') { kColor = '#d97706'; kLabel = 'PK'; }
+            else if (c.k === 'PK,FK') { kColor = '#ea580c'; kLabel = 'PF'; }
+            else if (c.k === 'FK') { kColor = '#2563eb'; kLabel = 'FK'; }
+            else if (c.k === 'UQ') { kColor = '#059669'; kLabel = 'UQ'; }
+
+            if (kLabel) {
+              el('text', {
+                x: 10, y: ry + 15, fill: kColor, 'font-size': 10.2, 'font-weight': 800,
+                'font-family': 'ui-monospace, monospace'
+              }, g).textContent = kLabel;
+            }
+            el('text', {
+              x: 32, y: ry + 15, fill: 'var(--text)', 'font-size': 11.8,
+              'font-weight': c.k && c.k.includes('PK') ? 600 : 400,
+              'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace'
+            }, g).textContent = c.n.length > 22 ? c.n.slice(0, 21) + '…' : c.n;
+            el('text', {
+              x: size.w - 10, y: ry + 15, 'text-anchor': 'end',
+              fill: 'var(--text-muted)', 'font-size': 10.4,
+              'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace'
+            }, g).textContent = c.t;
+          });
+        }
+
+        let dragStart = null, moved = false;
+        g.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          e.stopPropagation();
+          dragStart = { mx: e.clientX, my: e.clientY, tx: t.x, ty: t.y };
+          moved = false;
+          const onMove = (ev) => {
+            const dx = (ev.clientX - dragStart.mx) / zoom;
+            const dy = (ev.clientY - dragStart.my) / zoom;
+            if (Math.hypot(dx, dy) > 3) moved = true;
+            t.x = Math.round(dragStart.tx + dx);
+            t.y = Math.round(dragStart.ty + dy);
+            renderRelations();
+            g.setAttribute('transform', `translate(${t.x}, ${t.y})`);
+          };
+          const onUp = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            if (moved) savePositions();
+            else selectTable(t.id);
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        });
+
+        g.addEventListener('mouseenter', () => {
+          if (hoveredTableId !== t.id) { hoveredTableId = t.id; renderRelations(); renderTables(); }
+        });
+        g.addEventListener('mouseleave', () => {
+          if (hoveredTableId === t.id) { hoveredTableId = null; renderRelations(); renderTables(); }
+        });
+      }
+    }
+
+    function renderAll() {
+      renderZones();
+      renderRelations();
+      renderTables();
+      applyTransform();
+    }
+
+    // =========================================================================
+    // INSPECTOR
+    // =========================================================================
+    const inspector = document.getElementById('inspector');
+    const inspBadge = document.getElementById('inspBadge');
+    const inspTitle = document.getElementById('inspTitle');
+    const inspDesc = document.getElementById('inspDesc');
+    const inspBody = document.getElementById('inspBody');
+
+    function extractCreateStatement(sqlText, tableId) {
+      const re = new RegExp(`CREATE (?:TABLE|(?:OR ALTER )?VIEW) (?:dbo\\.)?${tableId}\\b[\\s\\S]*?;`, 'i');
+      const m = sqlText.match(re);
+      return m ? m[0] : '';
+    }
+
+    function selectTable(id) {
+      selectedTableId = id;
+      const t = getTable(id);
+      if (!t) {
+        inspector.classList.add('hidden');
+        renderRelations(); renderTables();
+        return;
+      }
+      const modColor = MODULE_COLORS[t.module] || '#64748b';
+      inspBadge.textContent = t.isView ? `SQL VIEW • ${t.module}` : `MODULE ${t.module}`;
+      inspBadge.style.background = `${modColor}22`;
+      inspBadge.style.color = modColor;
+      inspTitle.textContent = t.id;
+      inspDesc.textContent = t.desc;
+
+      const colsHtml = t.cols.map(c => {
+        const badges = [];
+        if (c.k && c.k.includes('PK')) badges.push('<span class="kbadge pk">PK</span>');
+        if (c.k && c.k.includes('FK')) badges.push('<span class="kbadge fk">FK</span>');
+        if (c.k === 'UQ') badges.push('<span class="kbadge uq">UQ</span>');
+        return `
+          <div class="col-row">
+            <div style="min-width:0">
+              <div class="col-name">${c.n}</div>
+              ${badges.length ? `<div class="badges">${badges.join('')}</div>` : ''}
+            </div>
+            <span class="col-type">${c.t}</span>
+          </div>`;
+      }).join('');
+
+      const cMap = { '1': '1', '01': '0..1', '1N': '1..*', '0N': '0..*' };
+      const relBlock = (title, list, dir) => {
+        if (!list.length) return '';
+        const items = list.map(r => {
+          const target = dir === 'out' ? r.to : r.from;
+          const arrow = dir === 'out' ? '→' : '←';
+          return `<button class="rel-btn" data-jump="${target}"><span class="r-name">${arrow} ${target}</span><span class="r-meta">${r.label} (${cMap[r.cardFrom]}:${cMap[r.cardTo]})</span></button>`;
+        }).join('');
+        return `<div class="insp-sec"><h3>${title} (${list.length})</h3>${items}</div>`;
+      };
+
+      const outgoing = RELATIONSHIPS.filter(r => r.from === id);
+      const incoming = RELATIONSHIPS.filter(r => r.to === id);
+
+      inspBody.innerHTML = `
+        <div style="display:flex;gap:6px">
+          <button class="btn" id="btnCopyCreateSqlite" style="flex:1;justify-content:center">Copy SQL (SQLite)</button>
+          <button class="btn" id="btnCopyCreateMssql" style="flex:1;justify-content:center">Copy SQL (MSSQL)</button>
+        </div>
+        <div class="insp-sec">
+          <h3>Cấu trúc cột (${t.cols.length})</h3>
+          <div class="col-list">${colsHtml}</div>
+        </div>
+        ${relBlock('Bảng con / Tham chiếu tới', outgoing, 'out')}
+        ${relBlock('Khóa ngoại trỏ tới bảng cha', incoming, 'in')}
+      `;
+
+      inspBody.querySelector('#btnCopyCreateSqlite').addEventListener('click', () => {
+        const sql = extractCreateStatement(document.getElementById('rawSqlSqlite').textContent, id);
+        navigator.clipboard.writeText(sql).then(() => showToast(`Đã copy SQL SQLite cho ${id}`));
+      });
+      inspBody.querySelector('#btnCopyCreateMssql').addEventListener('click', () => {
+        const sql = extractCreateStatement(document.getElementById('rawSqlMssql').textContent, id);
+        navigator.clipboard.writeText(sql).then(() => showToast(`Đã copy SQL Server cho ${id}`));
+      });
+      inspBody.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-jump');
+          focusOnTable(targetId);
+          selectTable(targetId);
+        });
+      });
+
+      inspector.classList.remove('hidden');
+      renderRelations();
+      renderTables();
+    }
+
+    function focusOnTable(id) {
+      const t = getTable(id);
+      if (!t) return;
+      const size = getBoxSize(t);
+      const rect = viewport.getBoundingClientRect();
+      zoom = Math.max(zoom, 0.72);
+      pan.x = rect.width / 2 - (t.x + size.w / 2) * zoom;
+      pan.y = rect.height / 2 - (t.y + size.h / 2) * zoom;
+      applyTransform();
+    }
+
+    function fitToScreen() {
+      const rect = viewport.getBoundingClientRect();
+      const pad = 36, worldW = 2660, worldH = 2240;
+      zoom = Math.min((rect.width - pad * 2) / worldW, (rect.height - pad * 2) / worldH);
+      zoom = Math.max(0.22, Math.min(zoom, 1.1));
+      pan.x = (rect.width - worldW * zoom) / 2;
+      pan.y = (rect.height - worldH * zoom) / 2;
+      applyTransform();
+    }
+
+    // =========================================================================
+    // FILTER BAR
+    // =========================================================================
+    const filterBar = document.getElementById('filterBar');
+    function renderFilterBar() {
+      filterBar.innerHTML = '';
+      for (const m of MODULES) {
+        const btn = document.createElement('button');
+        const active = activeModule === m.id;
+        btn.className = 'chip' + (active ? ' active' : '');
+        if (active) btn.style.background = m.color === 'var(--primary)' ? 'var(--primary)' : m.color;
+        btn.textContent = m.label;
+        btn.addEventListener('click', () => {
+          activeModule = m.id;
+          selectedTableId = null;
+          inspector.classList.add('hidden');
+          renderFilterBar();
+          renderRelations();
+          renderTables();
+          if (m.id !== 'ALL') {
+            const zMap = { N1:'N1', N2:'N2', N3:'N36', N6:'N36', N4:'N4', N5:'N5', N7:'N7', N8:'N8', N9:'N9', CORE:'CORE' };
+            const z = ZONES.find(x => x.id === zMap[m.id]);
+            if (z) {
+              const rect = viewport.getBoundingClientRect();
+              zoom = Math.min((rect.width - 60) / z.w, (rect.height - 60) / z.h, 0.95);
+              pan.x = rect.width / 2 - (z.x + z.w / 2) * zoom;
+              pan.y = rect.height / 2 - (z.y + z.h / 2) * zoom;
+              applyTransform();
+            }
+          } else {
+            fitToScreen();
+          }
+        });
+        filterBar.appendChild(btn);
+      }
+    }
+
+    // =========================================================================
+    // PAN / ZOOM / EXPORT / MODAL
+    // =========================================================================
+    let isPanning = false, panStart = { mx: 0, my: 0, px: 0, py: 0 };
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      isPanning = true;
+      panStart = { mx: e.clientX, my: e.clientY, px: pan.x, py: pan.y };
+      const onMove = (ev) => {
+        if (!isPanning) return;
+        pan.x = panStart.px + (ev.clientX - panStart.mx);
+        pan.y = panStart.py + (ev.clientY - panStart.my);
+        applyTransform();
+      };
+      const onUp = () => {
+        isPanning = false;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+
+    viewport.addEventListener('click', (e) => {
+      if (e.target === svgEl || e.target === viewport) {
+        selectedTableId = null;
+        inspector.classList.add('hidden');
+        renderRelations(); renderTables();
+      }
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+      const next = Math.max(0.2, Math.min(2.4, zoom * factor));
+      pan.x = mx - ((mx - pan.x) / zoom) * next;
+      pan.y = my - ((my - pan.y) / zoom) * next;
+      zoom = next;
+      applyTransform();
+    }, { passive: false });
+
+    function stepZoom(factor) {
+      const rect = viewport.getBoundingClientRect();
+      const next = Math.max(0.2, Math.min(2.4, zoom * factor));
+      pan.x = rect.width / 2 - ((rect.width / 2 - pan.x) / zoom) * next;
+      pan.y = rect.height / 2 - ((rect.height / 2 - pan.y) / zoom) * next;
+      zoom = next;
+      applyTransform();
+    }
+
+    document.getElementById('btnZoomIn').addEventListener('click', () => stepZoom(1.18));
+    document.getElementById('btnZoomOut').addEventListener('click', () => stepZoom(1 / 1.18));
+    document.getElementById('btnFit').addEventListener('click', fitToScreen);
+    document.getElementById('btnResetLayout').addEventListener('click', () => {
+      try { localStorage.removeItem(STORAGE_POS_KEY); } catch {}
+      tables = DEFAULT_TABLES.map(t => ({ ...t, cols: t.cols.map(c => ({ ...c })) }));
+      renderAll();
+      fitToScreen();
+      showToast('Đã đặt lại bố cục mặc định');
+    });
+    document.getElementById('btnCloseInspector').addEventListener('click', () => selectTable(null));
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+
+    const btnPhysical = document.getElementById('btnPhysical');
+    const btnConceptual = document.getElementById('btnConceptual');
+    btnPhysical.addEventListener('click', () => {
+      viewMode = 'physical';
+      btnPhysical.classList.add('active'); btnConceptual.classList.remove('active');
+      renderAll();
+    });
+    btnConceptual.addEventListener('click', () => {
+      viewMode = 'conceptual';
+      btnConceptual.classList.add('active'); btnPhysical.classList.remove('active');
+      renderAll();
+    });
+
+    document.getElementById('toggleMasterLinks').addEventListener('change', (e) => {
+      showMasterLinks = e.target.checked;
+      renderRelations();
+    });
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      renderRelations(); renderTables();
+    });
+
+    function buildExportSvgString() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const clone = svgEl.cloneNode(true);
+      clone.setAttribute('width', '2660');
+      clone.setAttribute('height', '2250');
+      clone.setAttribute('viewBox', '0 0 2660 2250');
+      clone.querySelector('#scene').setAttribute('transform', 'translate(0, 0) scale(1)');
+      const bg = isDark ? '#0b1120' : '#f8fafc';
+      const cssVars = isDark
+        ? { 'var(--surface)':'#111827', 'var(--bg)':'#0b1120', 'var(--border)':'#334155', 'var(--text)':'#f1f5f9', 'var(--text-muted)':'#94a3b8', 'var(--primary)':'#3b82f6', 'var(--warning)':'#f59e0b' }
+        : { 'var(--surface)':'#ffffff', 'var(--bg)':'#f8fafc', 'var(--border)':'#cbd5e1', 'var(--text)':'#0f172a', 'var(--text-muted)':'#64748b', 'var(--primary)':'#2563eb', 'var(--warning)':'#d97706' };
+      let raw = new XMLSerializer().serializeToString(clone);
+      for (const [k, v] of Object.entries(cssVars)) raw = raw.split(k).join(v);
+      return raw.replace('<g id="scene"', `<rect x="0" y="0" width="2660" height="2250" fill="${bg}"/><g id="scene"`);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btnExportSvg').addEventListener('click', () => {
+      const raw = buildExportSvgString();
+      downloadBlob(new Blob([raw], { type: 'image/svg+xml;charset=utf-8' }), `ERD_HTPTQT_FTU_${viewMode}.svg`);
+      showToast('Đã xuất file SVG');
+    });
+
+    document.getElementById('btnExportPng').addEventListener('click', () => {
+      const raw = buildExportSvgString();
+      const svgBlob = new Blob([raw], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = 2660 * scale;
+        canvas.height = 2250 * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        canvas.toBlob((pngBlob) => {
+          if (pngBlob) {
+            downloadBlob(pngBlob, `ERD_HTPTQT_FTU_${viewMode}.png`);
+            showToast('Đã xuất file PNG (2x)');
+          }
+        }, 'image/png');
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); showToast('Không thể xuất PNG trên trình duyệt này'); };
+      img.src = url;
+    });
+
+    // SQL Modal
+    const sqlModal = document.getElementById('sqlModal');
+    const sqlCodeView = document.getElementById('sqlCodeView');
+    const tabSqlite = document.getElementById('tabSqlite');
+    const tabMssql = document.getElementById('tabMssql');
+    let activeSqlTab = 'sqlite';
+
+    function updateSqlModal() {
+      tabSqlite.classList.toggle('active', activeSqlTab === 'sqlite');
+      tabMssql.classList.toggle('active', activeSqlTab === 'mssql');
+      sqlCodeView.textContent = document.getElementById(activeSqlTab === 'sqlite' ? 'rawSqlSqlite' : 'rawSqlMssql').textContent.trim();
+    }
+    document.getElementById('btnOpenSql').addEventListener('click', () => {
+      updateSqlModal();
+      sqlModal.classList.add('open');
+    });
+    document.getElementById('btnCloseSql').addEventListener('click', () => sqlModal.classList.remove('open'));
+    sqlModal.addEventListener('click', (e) => { if (e.target === sqlModal) sqlModal.classList.remove('open'); });
+    tabSqlite.addEventListener('click', () => { activeSqlTab = 'sqlite'; updateSqlModal(); });
+    tabMssql.addEventListener('click', () => { activeSqlTab = 'mssql'; updateSqlModal(); });
+    document.getElementById('btnCopySql').addEventListener('click', () => {
+      navigator.clipboard.writeText(sqlCodeView.textContent).then(() => showToast('Đã sao chép script SQL'));
+    });
+    document.getElementById('btnDownloadSql').addEventListener('click', () => {
+      const fn = activeSqlTab === 'sqlite' ? 'ftu_htptqt_sqlite_schema.sql' : 'ftu_htptqt_mssql_schema.sql';
+      downloadBlob(new Blob([sqlCodeView.textContent], { type: 'text/sql;charset=utf-8' }), fn);
+      showToast(`Đã tải ${fn}`);
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+      } else if (e.key === 'Escape') {
+        sqlModal.classList.remove('open');
+        selectTable(null);
+      } else if (e.target.tagName !== 'INPUT') {
+        if (e.key === '+' || e.key === '=') stepZoom(1.18);
+        else if (e.key === '-') stepZoom(1 / 1.18);
+        else if (e.key === '0') fitToScreen();
+      }
+    });
+
+    window.addEventListener('resize', () => applyTransform());
+
+    // Init
+    renderFilterBar();
+    renderAll();
+    requestAnimationFrame(fitToScreen);
+  </script>
+</body>
+</html>
